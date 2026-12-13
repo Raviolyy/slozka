@@ -1048,6 +1048,8 @@ body.in-plan.plan-dark .adv-zone{border-radius:0}
 .dk-t tr.off th,.dk-t tr.off td{color:var(--muted);font-weight:500}
 .dk-t tr.off td{text-align:left;white-space:normal}
 .dk-pth{margin-top:18px}
+.ph-steps{margin:10px 0 0;padding-left:20px}
+.ph-steps li{margin:6px 0}
 .c-ym select{margin-top:6px}
 .ev-cont{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
 .dk-ptw{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1504,6 +1506,36 @@ body.dropping::after{content:"Pusť soubor – složka se otevře";position:fixe
   body.print-adv .adv-zone .sec.has-xls{border-top:0!important;padding-top:0}
   body.print-adv #s-pzp.has-xls .xls~.sh{break-before:page;margin-top:0}
   body:not(.print-adv) .xls{display:none!important}
+  body.print-adv .adv-zone .sec.has-xls .fin-top{display:none!important}
+  .xls-f{margin:0 0 3mm}
+  .xls-f col.c-p{width:27%}
+  .xls-f col.c-o{width:8.5%}
+  .xls-f col.c-g{width:9%}
+  .xls-f col.c-s{width:10%}
+  .xls-f th,.xls-f td{padding:.8mm 1.4mm}
+  .xls-f thead th{font-size:7pt;line-height:1.15}
+  .xls-f td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .xls-f td.p b{display:block;font-weight:700;color:#1f2933}
+  .xls-f td.p small{display:block;font-size:6.6pt;color:#14605a;font-weight:600}
+  .xls-f td.warn{color:#9a5b00;white-space:normal;font-size:6.6pt}
+  .xls-f td.bad{color:#b42318;white-space:normal}
+  .xls-f tbody tr{break-inside:avoid;page-break-inside:avoid}
+  .xls-f tbody tr:nth-child(even) td{background:#f6faf9}
+  .xls-f tfoot td,.xls-f tfoot th{background:#e8f4f2;color:#0e4a45}
+  .xls-fn{margin:1mm 0 3mm;padding-left:4mm;font-size:7pt;color:#3f4b57}
+  .xls-fn li{margin:.6mm 0;break-inside:avoid}
+  body.print-adv #s-pfin .finmix{break-inside:avoid}
+  #s-pfin .xls-h{flex-wrap:wrap;row-gap:1mm;column-gap:5mm}
+  #s-pfin .xls-h>b{white-space:nowrap}
+  .xls-f td.r.shr{white-space:normal}
+  .xls-f tfoot td,.xls-f tfoot th{font-size:7.6pt}
+  .xls-f tfoot{display:table-row-group}
+  html.pp-portrait .xls-f{font-size:6.7pt}
+  html.pp-portrait .xls-f thead th{font-size:6.4pt}
+  html.pp-portrait .xls-f th,html.pp-portrait .xls-f td{padding:.7mm 1mm}
+  html.pp-portrait .xls-f tfoot td,html.pp-portrait .xls-f tfoot th{font-size:6.9pt}
+  html.pp-portrait .xls-f col.c-p{width:24%}
+  html.pp-portrait .xls-f col.c-s{width:11%}
   .xls{display:block;color:#1f2933;font-size:7.6pt}
   .xls-p{break-inside:auto}
   .xls-p.brk{break-before:page}
@@ -6229,7 +6261,7 @@ async function printPDF() {
   const compact0 = blankish ? false : SETTINGS.pCompact !== false;
   const res = await dialog({
     title: 'Uložit jako PDF',
-    body: `<p>${IOS ? 'Otevře se tisk. Na iPadu <b>dvěma prsty roztáhni náhled první stránky</b> (jako zoom) – vznikne PDF, které pak přes sdílení uložíš do Souborů.' : 'Otevře se tisk prohlížeče. Jako tiskárnu (Cíl) vyber <b>Uložit jako PDF</b>.'} Složka zůstane i nadále v HTML – PDF je jen výstup.</p>
+    body: `<p>${IOS ? 'Otevře se tisk. Na iPadu <b>dvěma prsty roztáhni náhled první stránky</b> (jako zoom) – vznikne PDF, které pak přes sdílení uložíš do Souborů. Funguje to v Safari – v aplikaci Documents se tisk neotevře.' : 'Otevře se tisk prohlížeče. Jako tiskárnu (Cíl) vyber <b>Uložit jako PDF</b>.'} Složka zůstane i nadále v HTML – PDF je jen výstup.</p>
       ${hqWarnHTML()}<label class="cb"><input type="checkbox" id="poIntro" ${SETTINGS.pIntro ? 'checked' : ''}> Představení – jak pracuji${padHas(IN_PAD) ? ' (s tvou kresbou)' : ''}</label><br>
       <label class="cb"><input type="checkbox" id="poHealth" ${SETTINGS.pHealth === false ? '' : 'checked'}> Zdravotní dotazník</label><br>
       <label class="cb"><input type="checkbox" id="poSum" ${SETTINGS.pSum === false ? '' : 'checked'}> Souhrn analýzy</label><br>
@@ -6284,11 +6316,29 @@ function doPrint() {
   /* rukopis se tiskne jako obrázky – počkat, až je prohlížeč dekóduje (jinak by se na iPadu mohly vytisknout prázdné) */
   const dec = $$('img.pad-img[src]').map(i => (i.decode ? i.decode().catch(() => { }) : null)).filter(Boolean);
   Promise.race([Promise.all(dec), new Promise(r => setTimeout(r, 1500))]).then(() => setTimeout(() => {
+    const t0 = Date.now();
     try { window.print(); } catch (e) { toast('Tisk se nepodařilo otevřít – stáhni soubor a otevři ho v prohlížeči.'); }
     setTimeout(() => { document.title = t; }, 1200);
+    /* Aplikace jako Documents (Readdle) zobrazují stránku ve vlastním okně, které window.print() tiše ignoruje – poradit, jak tisknout přes Safari */
+    if (IOS) setTimeout(() => { if (printSeen < t0 && document.visibilityState === 'visible' && !$('dialog[open]')) printHelpIOS(true); }, 3000);
   }, 60));
 }
-window.addEventListener('beforeprint', () => { applyPrintOpts(); preparePrint(); });
+let printSeen = 0;
+window.addEventListener('beforeprint', () => { printSeen = Date.now(); applyPrintOpts(); preparePrint(); });
+try { matchMedia('print').addEventListener('change', e => { if (e.matches) printSeen = Date.now(); }); } catch (e) { }
+function printHelpIOS(failed) {
+  return dialog({
+    title: failed ? 'Tisk se neotevřel' : 'Tisk na iPadu',
+    body: `<p>${failed ? 'Tahle aplikace tisk ze stránky nepodporuje.' : ''} Tisk a uložení do PDF fungují v <b>Safari</b>. Aplikace, které stránku zobrazují uvnitř sebe (např. <b>Documents</b> od Readdle), tlačítko tisku ignorují.</p>
+      <ol class="ph-steps">
+        <li>Ulož složku klienta: <b>Uložit</b> → do Souborů (datový soubor .${MPD.ext}).</li>
+        <li>Otevři prázdnou složku v <b>Safari</b> – z webu, kde ji máš, nebo ze záložky na ploše.</li>
+        <li><b>⋯ → Otevřít uloženou složku</b> a vyber soubor klienta. Data zůstanou jen v iPadu.</li>
+        <li><b>PDF → Pokračovat k tisku</b>. V náhledu dvěma prsty roztáhni první stránku – vznikne PDF, které přes sdílení uložíš nebo vytiskneš.</li>
+      </ol>`,
+    actions: [{ label: 'Rozumím', value: 1, cls: 'pri' }],
+  });
+}
 /* Safari (Mac i iPad) neumí tisk na šířku a na iPadu přijde „afterprint“ dřív, než se stránka vykreslí.
    Proto na iPadu vracíme režim tisku až při dalším dotyku a tabulky skládáme na výšku. */
 const NO_LANDSCAPE = IOS || (/safari/i.test(navigator.userAgent) && !/chrome|crios|chromium|android|fxios|edg/i.test(navigator.userAgent));
@@ -7449,7 +7499,7 @@ function secAut() {
     { zone: 'adv', doc: false, sub: 'Povinné ručení s připojištěními a havarijní pojištění, dnes × návrh.' });
 }
 function secFin() {
-  return SEC('pfin', '', 'Finance a úvěry dnes', `<div class="g g4 fin-top">${F('fin.age', 'Odhad hodnoty k věku', { t: 'int', u: 'let', ph: '60', pp: 1 })}</div>` + OUTH('fin_tot', 'totbar') + OUTH('fin_mix', 'finmix') + LIST('finp'),
+  return SEC('pfin', '', 'Finance a úvěry dnes', `<div class="xls printonly" data-xls="fin"></div><div class="g g4 fin-top">${F('fin.age', 'Odhad hodnoty k věku', { t: 'int', u: 'let', ph: '60', pp: 1 })}</div>` + OUTH('fin_tot', 'totbar') + OUTH('fin_mix', 'finmix') + LIST('finp'),
     { zone: 'adv', doc: false, sub: 'Rezerva, stavební a penzijní spoření, investice a úvěry. Odhad hodnoty počítá s aktuálním stavem, měsíční částkou, státem a zaměstnavatelem.' });
 }
 function secCile() {
@@ -10295,7 +10345,7 @@ async function printAdv() {
   const skip = SETTINGS.aSkip || [];
   const res = await dialog({
     title: 'Tisk plánu pro poradce',
-    body: `<p>Vytiskne se jen plánovací část (na šířku), bez analýzy. ${IOS ? 'Na iPadu v náhledu tisku roztáhni první stránku dvěma prsty – vznikne PDF.' : 'Jako tiskárnu vyber <b>Uložit jako PDF</b>.'}</p>
+    body: `<p>Vytiskne se jen plánovací část (na šířku), bez analýzy. ${IOS ? 'Na iPadu v náhledu tisku roztáhni první stránku dvěma prsty – vznikne PDF. Funguje to v Safari – v aplikaci Documents se tisk neotevře.' : 'Jako tiskárnu vyber <b>Uložit jako PDF</b>.'}</p>
       ${secs.map(s => `<label class="cb"><input type="checkbox" data-ps="${s.dataset.sec}" ${skip.includes(s.dataset.sec) ? '' : 'checked'}> ${esc(s.dataset.title)}</label><br>`).join('')}
       <label class="cb"><input type="checkbox" id="paCompact" ${SETTINGS.aCompact ? 'checked' : ''}> Jen vyplněné údaje (bez prázdných polí)</label>
       ${ctPrintPickHTML()}
@@ -10512,6 +10562,38 @@ function xlsAut() {
     title: c => `Vozidlo ${c.i + 1}`, obj: c => { const v = vehOf(c.r); return c.r.car || (v ? [v.make, v.rz].filter(Boolean).join(', ') : ''); },
     foot: XLS_NOTE });
 }
+/** Tisk „Finance a úvěry dnes“: jedna tabulka (řádek = produkt) místo karet – karty se v Safari lámaly přes stránku. */
+function xlsFin() {
+  const A = C.A; if (!A || !A.fin.length) return '';
+  const T = A.finT, ord = FIN_T.map(t => t[0]);
+  const who = r => { const v = r.owner || 'p1'; if (v === 'spol') return 'Společné'; const p = personInfo(v); return p ? p.first : ''; };
+  const pct = (a, b) => (b > 0 && a > 0 ? nf1.format(a / b * 100) + NB + '%' : '');
+  const rows = A.fin.slice().sort((a, b) => ord.indexOf(a.t) - ord.indexOf(b.t));
+  const sav = rows.filter(f => f.t !== 'uver'), uv = rows.filter(f => f.t === 'uver');
+  const prod = f => `<b>${esc(f.r.inst || '—')}</b><small>${esc((FIN_T.find(t => t[0] === f.t) || [, ''])[1])}</small>`;
+  const est = f => { const [t, cls] = ROUT.finEst(f.r); return `<td class="r${cls ? ' ' + cls : ''}">${esc(t.replace(/^splaceno /, ''))}</td>`; };
+  const xk = v => (nz(v) ? xKc(v) : '–');
+  const mm = f => nz(f.mon) + nz(f.st) + nz(f.emp);
+  const sumMon = sav.reduce((a, f) => a + mm(f), 0);
+  let h = `<div class="xls-p"><div class="xls-h"><b>Finance a úvěry dnes</b>` +
+    `<span>Spoří měsíčně: <b>${xKc(Math.round(T.save)) || '—'}</b></span><span>Naspořeno: <b>${xKc(Math.round(T.have)) || '—'}</b></span>` +
+    (uv.length ? `<span>Úvěry zbývá: <b>${xKc(Math.round(T.debt))}</b></span><span>Splátky: <b>${xKc(Math.round(T.pay))}</b></span>` : '') + `</div>`;
+  if (sav.length) {
+    h += `<table class="xls-t xls-f"><colgroup><col class="c-p"><col class="c-o"><col class="c-g"><col span="5"><col class="c-s"></colgroup>` +
+      `<thead><tr><th class="lab">Spoření a investice</th><th>Majitel</th><th>Cíl</th><th>Stav dnes</th><th>Vklad měsíčně</th><th>Stát + zaměstn.</th><th>Zhodnocení</th><th>Odhad v ${nf0.format(A.estAge)} letech</th><th>Podíl stav / vklad</th></tr></thead><tbody>` +
+      sav.map(f => `<tr><td class="p">${prod(f)}</td><td>${esc(who(f.r))}</td><td>${esc(f.r.goal || '')}</td><td class="r">${xk(f.cur)}</td><td class="r">${xk(f.mon)}</td><td class="r">${f.st + f.emp ? xKc(f.st + f.emp) : ''}</td><td class="r">${isFinite(f.rate) ? nf2.format(f.rate) + NB + '%' : ''}</td>${est(f)}<td class="r shr">${[pct(nz(f.cur), T.have), pct(mm(f), sumMon)].map(x => x || '–').join(' / ')}</td></tr>`).join('') +
+      `</tbody><tfoot><tr class="tot"><th class="lab" colspan="3">Celkem</th><td class="r">${xKc(Math.round(T.have))}</td><td class="r">${xKc(Math.round(T.save))}</td><td class="r">${xKc(Math.round(sumMon - T.save)) || ''}</td><td></td><td class="r">${(() => { const e = sav.reduce((a, f) => a + (isFinite(f.est) ? f.est : 0), 0); return e > 0 ? esc(kcS(e)) : ''; })()}</td><td></td></tr></tfoot></table>`;
+  }
+  if (uv.length) {
+    h += `<table class="xls-t xls-f xls-fu"><colgroup><col class="c-p"><col class="c-o"><col span="5"><col class="c-s"></colgroup>` +
+      `<thead><tr><th class="lab">Úvěry</th><th>Dlužník</th><th>Zbývá doplatit</th><th>Splátka měsíčně</th><th>Úrok</th><th>Fixace do</th><th>Splaceno</th><th>Podíl zbývá / splátka</th></tr></thead><tbody>` +
+      uv.map(f => `<tr><td class="p">${prod(f)}</td><td>${esc(who(f.r))}</td><td class="r">${xKc(f.cur)}</td><td class="r">${xKc(f.mon)}</td><td class="r">${isFinite(f.rate) ? nf2.format(f.rate) + NB + '%' : ''}</td><td class="r">${esc(f.r.fix || '')}</td>${est(f)}<td class="r shr">${[pct(nz(f.cur), T.debt), pct(nz(f.mon), T.pay)].map(x => x || '–').join(' / ')}</td></tr>`).join('') +
+      `</tbody><tfoot><tr class="tot"><th class="lab" colspan="2">Celkem</th><td class="r">${xKc(Math.round(T.debt))}</td><td class="r">${xKc(Math.round(T.pay))}</td><td colspan="4"></td></tr></tfoot></table>`;
+  }
+  const notes = A.fin.filter(f => String(f.r.note || '').trim()).map(f => `<li><b>${esc(f.r.inst || (FIN_T.find(t => t[0] === f.t) || [, ''])[1])}:</b> ${esc(f.r.note)}</li>`);
+  if (notes.length) h += `<ul class="xls-fn">${notes.join('')}</ul>`;
+  return h + `</div>`;
+}
 function xlsMaj() {
   const T = C.A ? C.A.majT : { today: 0, prop: 0 };
   return xContracts('maj', { max: NO_LANDSCAPE ? 2 : 4, colLabel: 'Smlouva', head: 'Optimální rozložení – majetek',
@@ -10697,7 +10779,7 @@ function xlsZP() {
 let xlsTimer = 0;
 function queueXls() { clearTimeout(xlsTimer); xlsTimer = setTimeout(() => { try { writeXls(); } catch (e) { console.error(e); } }, 400); }
 function writeXls() {
-  const M = { zp: xlsZP, maj: xlsMaj, aut: xlsAut };
+  const M = { zp: xlsZP, maj: xlsMaj, aut: xlsAut, fin: xlsFin };
   for (const el of $$('[data-xls]')) { const f = M[el.dataset.xls]; xoKept[el.dataset.xls] = 0; el.innerHTML = f ? f() : ''; el.closest('.sec').classList.toggle('has-xls', !!el.innerHTML.trim()); }
 }
 
