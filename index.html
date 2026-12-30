@@ -1339,7 +1339,7 @@ body.dropping::after{content:"Pusť soubor – složka se otevře";position:fixe
 .arg-src{margin:10px 0 0;font-size:12px;color:var(--muted)}
 .arg-b p{font-size:14.5px;line-height:1.5}
 /* ideál */
-.a-uv{background:var(--s1)}.a-pen{background:var(--s6)}.a-life{background:var(--s4);color:var(--ink)!important}
+.a-uv{background:var(--s1)}.a-pojn{background:var(--s3);color:var(--ink)!important}.a-pen{background:var(--s6)}.a-life{background:var(--s4);color:var(--ink)!important}
 .ai-inc{font-size:14px;color:var(--ink-2);margin:0 0 8px}
 .ai-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center}
 .ai-row .segbar{margin:4px 0}
@@ -1490,7 +1490,7 @@ body.dropping::after{content:"Pusť soubor – složka se otevře";position:fixe
   body.print-adv #s-parg .ad-svg{max-width:80mm}
   body.print-adv #s-parg .arg-2{gap:3mm 6mm}
   body.print-adv #s-parg .arg-ct{font-size:8.6pt;margin:1mm 0 1.5mm}
-  body.print-adv #s-parg .ch text{font-size:10px}
+  body.print-adv #s-parg svg.ch text{font-size:10px}
   body.print-adv #s-parg .hb-r{grid-template-columns:20mm minmax(0,1fr)}
   body.print-adv #s-parg .hb-bar{height:6mm}
   body.print-adv #s-parg .hb-bar>i{font-size:7pt}
@@ -1506,10 +1506,10 @@ body.dropping::after{content:"Pusť soubor – složka se otevře";position:fixe
 @media screen and (max-width:900px){.arg-2{grid-template-columns:minmax(0,1fr)}}
 .arg-ct{margin:4px 0 8px;font:700 14.5px var(--font);color:var(--navy)}
 /* grafy v argumentaci */
-.ch{width:100%;height:auto;display:block;overflow:visible}
-.ch text{font:500 12px var(--font);fill:var(--muted)}
-.ch .ch-lab{font-weight:700;fill:var(--ink)}
-.ch .ch-cap{font-weight:700;fill:var(--ink-2)}
+svg.ch{width:100%;height:auto;display:block;overflow:visible}
+svg.ch text{font:500 12px var(--font);fill:var(--muted)}
+svg.ch .ch-lab{font-weight:700;fill:var(--ink)}
+svg.ch .ch-cap{font-weight:700;fill:var(--ink-2)}
 .ch-g{stroke:var(--line-2);stroke-width:1;fill:none}
 .ch-ax{stroke:var(--line);stroke-width:1.2;fill:none}
 .ch-line{stroke:var(--s0);stroke-width:2.2;fill:none;stroke-linejoin:round;stroke-linecap:round}
@@ -1537,7 +1537,7 @@ body.dropping::after{content:"Pusť soubor – složka se otevře";position:fixe
 .fd-x{max-width:760px;margin:0 auto}
 .arg-sw{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .arg-sw .chip::before{display:none}
-.ch .ch-in{fill:#fff;font-weight:700}
+svg.ch .ch-in{fill:#fff;font-weight:700}
 .fd text{font-family:var(--font)}
 .fd-h{font:700 34px var(--display);fill:var(--ink)}
 .fd-s{font-size:19px;fill:var(--muted)}
@@ -6385,8 +6385,15 @@ function migrate(st) {
   if (!(s.v >= 8)) migrateV8(s);
   if (!(s.v >= 9)) migrateV9(s);
   if (!(s.v >= 10)) migrateV10(s);
+  migrateIdealPoj(s);
   s.v = APPV;
   return s;
+}
+/** Ideál z doby, kdy bylo jedno „Pojištění“: rozdělí se na životní a neživotní (6 : 2). Bez verze – opakované spuštění nic nemění. */
+function migrateIdealPoj(s) {
+  const v = parseDec(s.f['arg.i.poj']);
+  if (isFinite(v)) for (const k of ['pojz', 'pojn']) if (isEmptyVal(s.f['arg.i.' + k])) s.f['arg.i.' + k] = String(idealPojSplit(v, k)).replace('.', ',');
+  delete s.f['arg.i.poj'];
 }
 /** v9 → v10: barvy čar na časové ose – čárkovaná byla 8–15, teď barva + 16 × typ čáry; čáry se stejnou barvou dostanou jinou. */
 function migrateV10(s) {
@@ -8400,28 +8407,44 @@ const IDEAL = [
   ['bydl', 'Bydlení a hypotéka', 30, 'b-debt', 'nájem, energie, služby, splátka hypotéky'],
   ['zivot', 'Běžný život', 25, 'b-oth', 'jídlo, drogerie, doprava, daně'],
   ['uver', 'Ostatní úvěry a leasing', 0, 'a-uv', 'ideálně žádné'],
-  ['poj', 'Pojištění', 8, 'b-ins', 'zajištění příjmu, majetek, auto'],
+  ['pojz', 'Životní pojištění', 6, 'b-ins', 'pojištění osob – zajištění příjmu a rodiny'],
+  ['pojn', 'Neživotní pojištění', 2, 'a-pojn', 'majetek, domácnost, odpovědnost, auto'],
   ['spor', 'Spoření a investice', 12, 'b-inv', 'rezerva, děti, cíle'],
   ['pen', 'Penze', 5, 'a-pen', 'penzijní spoření, investice na stáří'],
   ['life', 'Dovolená a radosti', 10, 'a-life', 'dovolené, koníčky, neplánované'],
   ['free', 'Volné peníze', 10, 'b-free', 'polštář v rozpočtu'],
 ];
-const IDEAL_GOOD = new Set(['poj', 'spor', 'pen']);   // tady je málo horší než moc
-const idealDef = k => { const s = SETTINGS.ideal && SETTINGS.ideal[k]; return isFinite(+s) && s !== '' && s != null ? +s : IDEAL.find(x => x[0] === k)[2]; };
+const IDEAL_GOOD = new Set(['pojz', 'pojn', 'spor', 'pen']);   // tady je málo horší než moc
+/** Dřívější jedno „Pojištění“ (poj) se dělí na životní a neživotní v poměru výchozích hodnot 6 : 2. */
+const IDEAL_POJ = { pojz: 6 / 8, pojn: 2 / 8 };
+const idealPojSplit = (v, k) => { const z = Math.round(v * IDEAL_POJ.pojz * 10) / 10; return k === 'pojz' ? z : Math.round((v - z) * 10) / 10; };
+const okNum = s => s !== '' && s != null && isFinite(+s);
+const idealDef = k => {
+  const S = SETTINGS.ideal || {};
+  if (okNum(S[k])) return +S[k];
+  if (IDEAL_POJ[k] && okNum(S.poj)) return idealPojSplit(+S.poj, k);
+  return IDEAL.find(x => x[0] === k)[2];
+};
 const idealPct = k => { const v = parseDec(get('arg.i.' + k)); return isFinite(v) ? v : idealDef(k); };
 /** Rozložení příjmu dnes a po návrhu (Kč/měs.). Dnes = cash-flow ze sekce 10, návrh = pojištění a cíle z plánu. */
 function argSplit() {
   const c = C, A = (C && C.A) || {}, n = k => num('s11.' + k);
   const penD = Math.min(n('exp_save'), (c.acc || []).filter(r => r.kind === 'dps').reduce((a, r) => a + nz(amtNum(r.monthly)), 0));
-  const D = { bydl: n('exp_hypo') + n('exp_rent'), zivot: n('exp_food') + n('exp_tax'), uver: n('exp_loans'), poj: n('exp_ins'), spor: Math.max(0, n('exp_save') - penD), pen: penD, life: n('exp_life') };
+  // pojištění dnes: částka z cash-flow, rozdělená podle smluv z analýzy (životní / neživotní), jinak podle smluv v plánu
+  const insT = n('exp_ins'), hasZP = !!(A.zp && A.zp.list.length), hasNL = !!((A.maj || []).length || (A.aut || []).length);
+  let lw = nz(c.lifePrem), nw = nz(c.nonlifeMonthly), split = true;
+  if (!(lw + nw > 0)) { lw = hasZP ? nz(A.zp.today) : 0; nw = hasNL && A.majT ? (nz(A.majT.today) + nz(A.autT.today)) / 12 : 0; }
+  if (!(lw + nw > 0)) { lw = 1; nw = 0; split = !(insT > 0); }
+  const pojz = insT * lw / (lw + nw);
+  const D = { bydl: n('exp_hypo') + n('exp_rent'), zivot: n('exp_food') + n('exp_tax'), uver: n('exp_loans'), pojz, pojn: insT - pojz, spor: Math.max(0, n('exp_save') - penD), pen: penD, life: n('exp_life') };
   const N = Object.assign({}, D);
-  const hasIns = A.zp && (A.zp.list.length || (A.maj || []).length || (A.aut || []).length);
-  if (hasIns && A.budget) N.poj = A.budget.insN;
+  if (hasZP) N.pojz = nz(A.zp.prop);
+  if (hasNL && A.majT) N.pojn = (nz(A.majT.prop) + nz(A.autT.prop)) / 12;
   const gm = (A.goals || []).filter(g => g.mon > 0);
   if (gm.length) { N.pen = gm.filter(g => g.key === 'pen').reduce((a, g) => a + g.mon, 0); N.spor = gm.filter(g => g.key !== 'pen').reduce((a, g) => a + g.mon, 0); }
   const rest = o => c.incTotal - IDEAL.filter(x => x[0] !== 'free').reduce((a, [k]) => a + nz(o[k]), 0);
   D.free = rest(D); N.free = rest(N);
-  return { inc: c.incTotal, D, N, ok: c.hasCF };
+  return { inc: c.incTotal, D, N, ok: c.hasCF, split };
 }
 /** Pruh rozložení příjmu. Všechny tři pruhy mají společné měřítko (S = 100 % příjmu, nebo víc, když výdaje příjem přesahují),
     takže hranice segmentů leží přesně na svém procentu – 30 % + 25 % končí u všech pruhů na stejném místě. */
@@ -8448,7 +8471,7 @@ function argIdealOut() {
   const mark = (k, v) => {
     const d = pc(v) - idealPct(k);
     if (k === 'free') return v < 0 ? ['bad', '✗'] : d < -idealPct(k) / 2 ? ['w', '↓'] : ['ok', '✓'];
-    if (IDEAL_GOOD.has(k)) return d < -2 ? ['w', '↓'] : (k === 'poj' && d > 5 ? ['w', '↑'] : ['ok', '✓']);
+    if (IDEAL_GOOD.has(k)) return d < -(k === 'pojn' ? 1 : 2) ? ['w', '↓'] : ((k === 'pojz' && d > 5) || (k === 'pojn' && d > 3) ? ['w', '↑'] : ['ok', '✓']);
     if (k === 'uver') return v > 0 ? ['w', '↑'] : ['ok', '✓'];
     return d > 5 ? ['w', '↑'] : ['ok', '✓'];
   };
@@ -8459,7 +8482,8 @@ function argIdealOut() {
   const sum = IDEAL.reduce((a, [k]) => a + idealPct(k), 0);
   const note = `Na budoucnost (spoření + penze) jde dnes <b>${nf0.format(fut(s.D))} %</b> příjmu, po návrhu <b>${nf0.format(fut(s.N))} %</b>, ideál je <b>${nf0.format(fi)} %</b>. ` +
     (s.N.free < 0 ? `<span class="bad">Po návrhu chybí ${fm(-s.N.free)} Kč měsíčně.</span>` : `Volné po návrhu ${fm(s.N.free)} Kč měsíčně.`) +
-    (Math.abs(sum - 100) > 0.5 ? ` <span class="w">Ideál dává dohromady ${nf1.format(sum)} %, má být 100 %.</span>` : '');
+    (Math.abs(sum - 100) > 0.5 ? ` <span class="w">Ideál dává dohromady ${nf1.format(sum)} %, má být 100 %.</span>` : '') +
+    (s.split ? '' : ` Pojištění dnes nejde rozdělit na životní a neživotní – v analýze nejsou smlouvy, proto je celé u životního.`);
   return { bars: `<div class="ai-inc">Čistý příjem domácnosti <b>${fm(inc)} Kč měsíčně</b></div>${bars}<div class="lg">${IDEAL.map(([, l, , cls]) => `<span class="lg-i"><i class="${cls}"></i>${esc(l)}</span>`).join('')}</div>`, note, cells };
 }
 function argResOut() {
@@ -12151,8 +12175,11 @@ function xlsZP() {
         }).join('') + tdZ(chg && isFinite(q.sd.v) && isFinite(q.sn[0].v) && q.sn[0].v !== q.sd.v ? delta(q.inNow ? q.sd.v : 0, q.sn[0].v) : '');
       }).join('')}</tr>`;
       if (!per.some(q => filled(q.agg[t]))) return '';
-      let cl = [...new Set(per.flatMap(q => q.agg[t] ? q.agg[t].cond : []))];
-      cl = cl.filter(a => !cl.some(b2 => b2 !== a && b2.includes(a)));
+      // podmínky obou osob – stejné texty (i s jinými velkými písmeny) jen jednou
+      const seen = new Set();
+      let cl = per.flatMap(q => q.agg[t] ? q.agg[t].cond : []).filter(c => { const k = c.toLocaleLowerCase('cs').replace(/\s+/g, ' ').trim(); return seen.has(k) ? false : seen.add(k); });
+      const lc = cl.map(c => c.toLocaleLowerCase('cs'));
+      cl = cl.filter((c, i) => !lc.some((o, j) => j !== i && o !== lc[i] && o.includes(lc[i])));
       const conds = cl.join('; ');
       const lab = `<th class="lab">${xe(xoLabel('zp', t))}${conds ? `<i class="cnd">${xe(conds)}</i>` : ''}</th>`;
       return `<tr>${lab}${per.map(q => {
@@ -12327,7 +12354,7 @@ Object.assign(ACT, {
   'arg-from': b => { put('arg.l.from', b.dataset.v); changed(); },
   'arg-prn': b => { const k = 'arg.np.' + b.dataset.id; put(k, get(k) ? '' : true); changed(); },
   'arg-ideal-save': () => { SETTINGS.ideal = Object.fromEntries(IDEAL.map(([k]) => [k, idealPct(k)])); saveSettings(); for (const [k] of IDEAL) { const el = $(`[data-k="arg.i.${k}"]`); if (el) el.placeholder = String(idealDef(k)).replace('.', ','); } toast('Ideál je uložený jako výchozí pro všechny klienty v tomto zařízení.'); },
-  'arg-ideal-reset': () => { for (const [k] of IDEAL) { put('arg.i.' + k, ''); mirror('arg.i.' + k, null); } changed(); },
+  'arg-ideal-reset': () => { for (const [k] of IDEAL) { put('arg.i.' + k, ''); mirror('arg.i.' + k, null); } put('arg.i.poj', ''); changed(); },
   'mod-rec': b => { const k = mk('rec'), v = b.dataset.r; put(k, get(k) === v ? '' : v); changed(); modBest(); },
   'mod-print': () => { PRINT_MODE = 'adv'; PRINT_ONLY = 'pmod'; applyPrintOpts(); doPrint(); },
   'mod-add': () => { const n = rowsIf('modv').length; addRow('modv', { name: n ? 'Varianta ' + (n + 1) : 'Střed' }, false); modRender(); },
