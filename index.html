@@ -134,6 +134,14 @@ a{text-underline-offset:2px}
 .hero-k{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
 .hero-n{font-family:var(--display);font-weight:700;font-size:46px;line-height:1.04;letter-spacing:-.025em;margin:0 0 22px;overflow-wrap:anywhere}
 .hero-n.ph{color:rgba(31,58,95,.4)}
+.hero-names{margin:-8px 0 22px;max-width:560px}
+.hn-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px}
+.hn-m .fld{margin:0}
+.hn-m .fld[hidden]{display:none}
+.hn-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hn-g .fld{margin:0}
+.hn-g .fld[hidden],.hn-g .fld.hide{display:none}
+@media screen and (max-width:560px){.hn-g{grid-template-columns:1fr}}
 .hero-f{display:flex;flex-wrap:wrap;gap:14px 34px;margin:0 0 26px}
 .hero-f div{min-width:0}
 .hero-f dt{font-size:12.5px;color:var(--muted);margin-bottom:2px}
@@ -2514,7 +2522,7 @@ const IMG_PYR = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUE
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const APPV = 10;
 /** Kdy byla tahle verze sestavená – podle toho poznáš, jestli prohlížeč nenačetl starou verzi z mezipaměti. */
-const BUILD = '30. 12. 2026 17:16';
+const BUILD = '30. 12. 2026 19:25';
 const LOGO = (document.getElementById('mp-logo-src') || {}).src || '';
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const $ = (s, r = document) => r.querySelector(s);
@@ -3086,7 +3094,18 @@ function TBL(cols, rowsArr, o = {}) {
 const cin = (k, o = {}) => inputHTML(k, o);
 const cch = (k, opts, o = {}) => `<div class="chips${o.col ? ' col' : ''}" data-k="${esc(k)}" data-multi="${o.multi ? 1 : 0}" role="group" aria-label="${esc(o.aria || '')}">${opts.map(([v, l]) => `<button type="button" class="chip sm" data-v="${esc(v)}" aria-pressed="false">${l}</button>`).join('')}</div>`;
 const ccb = (k, aria) => `<label class="cb solo"><input type="checkbox" data-k="${esc(k)}" aria-label="${esc(aria || '')}"></label>`;
-const PN = { p1: 'Partner', p2: 'Partnerka' };
+/** Označení osob. U páru Partner / Partnerka, u jednotlivce Klient / Klientka (podle rodného čísla nebo volby Muž / Žena). */
+const PN = { get p1() { return pnP1(); }, get p2() { return 'Partnerka'; } };
+function pnP1() { try { return get('pers.mode') === 'jednotlivec' ? (defFemale('p1') ? 'Klientka' : 'Klient') : 'Partner'; } catch (e) { return 'Partner'; } }
+/** Je osoba žena? Rodné číslo má přednost; bez něj partnerka = žena, u jednotlivce podle volby Muž / Žena. */
+function defFemale(p) {
+  const P = typeof C !== 'undefined' && C && C.P ? C.P[p] : null;
+  if (P && P.sexKnown) return P.sex === 'F';
+  if (p === 'p2') return true;
+  return get('pers.mode') === 'jednotlivec' && get('p1.sex') === 'F';
+}
+const pnSpan = p => `<span data-pn="${p}">${PN[p]}</span>`;
+const PN_GEN = { Partner: 'partnera', Partnerka: 'partnerky', Klient: 'klienta', Klientka: 'klientky' };
 const PERS = ['p1', 'p2'];
 const who = p => `<span data-pname="${p}">${PN[p]}</span>`;
 
@@ -3460,7 +3479,7 @@ function sec8() {
       BAND('blue', 'Měsíční částka schopen/na odkládat na penzi:', inputHTML(k('monthly'), { t: 'money', u: 'Kč/měs.', aria: 'Měsíční částka na penzi' }));
   };
   return SEC('penze', 7, 'Penze a důchodový systém',
-    info + pSwitch('s8') + PP.map(p => pBlk('s8', p, body(p))).join(''), { doc: 'Smlouva DPS / ŽP' });
+    pSwitch('s8') + info + PP.map(p => pBlk('s8', p, body(p))).join(''), { doc: 'Smlouva DPS / ŽP' });
 }
 function sec9() {
   const ill = `<div class="ill"><div class="ill-t">Význam času &amp; složeného úročení v investování (cíl: ${inputHTML('calc.goal', { t: 'money', u: 'Kč', ph: '1 000 000', pp: 1, aria: 'Cílová částka ilustrace' })})</div>
@@ -3555,17 +3574,17 @@ function sec13() {
 }
 function sec14() {
   const persons = TBL([{ l: 'Osoba', w: '.9fr', cls: 'lbl' }, { l: 'Jméno a příjmení', w: '1.5fr', cls: 'wide' }, { l: 'Rodné číslo', w: '1.25fr' }, { l: 'Věk', w: '.75fr' }, { l: 'Povolání', w: '1.25fr' }, { l: 'Status', w: '1.05fr' }, { l: 'Sporty', w: '1.2fr' }],
-    PERS.map(p => ({ p, cells: [PN[p], cin(p + '.name', { aria: 'Jméno a příjmení' }), cin(p + '.rc', { v: 'rc', aria: 'Rodné číslo', ph: 'RRMMDD/XXXX' }) + '<span class="msg"></span>', cin(p + '.age', { t: 'int', auto: 'age_' + p, aria: 'Věk' }), cin(p + '.job', { aria: 'Povolání' }), cch(p + '.status', STATUS, { aria: 'Status' }), cin(p + '.sport', { aria: 'Sporty', ph: 'žádné / které' }) + `<label class="cb" style="padding:0 8px 6px;font-size:12.5px;min-height:24px"><input type="checkbox" data-k="${p}.sport_reg"> registrovaně</label>`] })));
+    PERS.map(p => ({ p, cells: [pnSpan(p), cin(p + '.name', { aria: 'Jméno a příjmení' }), cin(p + '.rc', { v: 'rc', aria: 'Rodné číslo', ph: 'RRMMDD/XXXX' }) + '<span class="msg"></span>', cin(p + '.age', { t: 'int', auto: 'age_' + p, aria: 'Věk' }), cin(p + '.job', { aria: 'Povolání' }), cch(p + '.status', STATUS, { aria: 'Status' }), cin(p + '.sport', { aria: 'Sporty', ph: 'žádné / které' }) + `<label class="cb" style="padding:0 8px 6px;font-size:12.5px;min-height:24px"><input type="checkbox" data-k="${p}.sport_reg"> registrovaně</label>`] })));
   const contacts = TBL([{ l: 'Osoba', w: '.9fr', cls: 'lbl' }, { l: 'Telefon', w: '1.1fr' }, { l: 'E-mail', w: '1.6fr', cls: 'wide' }, { l: 'Číslo účtu', w: '1.4fr', cls: 'wide' }, { l: 'Obmyšlená osoba', w: '1.3fr' }, { l: 'OP vyfotit', w: '.65fr' }],
-    PERS.map(p => ({ p, cells: [PN[p], cin(p + '.phone', { t: 'tel', v: 'phone', aria: 'Telefon' }) + '<span class="msg"></span>', cin(p + '.email', { t: 'email', v: 'email', aria: 'E-mail' }) + '<span class="msg"></span>', cin(p + '.acct', { v: 'acct', aria: 'Číslo účtu', ph: '123456789/0800' }) + '<span class="msg"></span>', cin(p + '.benef', { aria: 'Obmyšlená osoba' }), ccb(p + '.op_photo', 'OP vyfotit')] })));
-  const ident = p => `<div class="lc" data-p="${p}"><div class="lc-h"><b>${PN[p]}</b><span class="sub" data-pname-only="${p}"></span></div><div class="lc-b">
+    PERS.map(p => ({ p, cells: [pnSpan(p), cin(p + '.phone', { t: 'tel', v: 'phone', aria: 'Telefon' }) + '<span class="msg"></span>', cin(p + '.email', { t: 'email', v: 'email', aria: 'E-mail' }) + '<span class="msg"></span>', cin(p + '.acct', { v: 'acct', aria: 'Číslo účtu', ph: '123456789/0800' }) + '<span class="msg"></span>', cin(p + '.benef', { aria: 'Obmyšlená osoba' }), ccb(p + '.op_photo', 'OP vyfotit')] })));
+  const ident = p => `<div class="lc" data-p="${p}"><div class="lc-h"><b>${pnSpan(p)}</b><span class="sub" data-pname-only="${p}"></span></div><div class="lc-b">
       ${G('g2', F(p + '.addr', 'Adresa trvalého bydliště'), F(p + '.addr2', 'Korespondenční adresa', { ph: 'jen pokud je jiná' }))}
       ${G('g4', F(p + '.birthplace', 'Místo narození'), F(p + '.citizen', 'Státní občanství', { list: 'dl-citizen', ph: 'Česká republika' }), F(p + '.op_no', 'Číslo OP'), F(p + '.op_valid', 'Platnost OP do', { t: 'date' }))}
       ${G('g4', YNF(p + '.pep', 'Politicky exponovaná osoba?', { sm: true }), CH(p + '.taxres', 'Daňová rezidence', [['cz', 'ČR'], ['jina', 'Jiná']], { sm: true }), F(p + '.marital', 'Rodinný stav', { t: 'select', opts: MARITAL }), F(p + '.emp', 'Typ příjmu / smlouvy', { t: 'select', opts: EMP }))}
       ${G('g2', F(p + '.employer', 'Zaměstnavatel / IČO'), F(p + '.emp_since', 'Zaměstnán / podniká od', { ph: 'MM/RRRR' }))}
     </div></div>`;
   return SEC('osobni', 13, 'Osobní a rodinné údaje',
-    CH('pers.mode', 'Analýza pro:', [['par', 'Pár (partner + partnerka)'], ['jednotlivec', 'Jednotlivce']], { row: true, sm: true }) + `<div style="height:12px"></div>` +
+    `<div class="hn-m">` + CH('pers.mode', 'Analýza pro:', [['par', 'Pár (partner + partnerka)'], ['jednotlivec', 'Jednotlivce']], { row: true, sm: true }) + CH('p1.sex', '', [['M', 'Muž'], ['F', 'Žena']], { sm: true, row: true, auto: 'p1_sex', aria: 'Pohlaví klienta', show: 'eq~pers.mode~jednotlivec' }) + `</div><div style="height:12px"></div>` +
     persons + `<div style="height:14px"></div>` +
     `<div class="lab" style="font-size:13.5px;font-weight:600;color:var(--ink-2);margin-bottom:8px">Děti (jména, věk a sporty):</div>` + LIST('children', { hide: 'save_to' }) +
     SH('Kontakty a údaje pro sjednání') + contacts +
@@ -4870,6 +4889,7 @@ function compute() {
 const rowOf = el => { const p = parseLK(el.dataset.k || el.dataset.for || ''); return p ? findRow(p.list, p.row) : null; };
 const AUTO = {
   age_p1: () => (C.P.p1.rc && C.P.p1.rc.ok) ? String(ageFrom(C.P.p1.rc.date)) : null,
+  p1_sex: () => C.P.p1.sexKnown ? C.P.p1.sex : null,
   age_p2: () => (C.P.p2.rc && C.P.p2.rc.ok) ? String(ageFrom(C.P.p2.rc.date)) : null,
   child_age: el => { const r = rowOf(el); const b = r && parseBirth(r.rc); return b && b.ok ? String(ageFrom(b.date)) : null; },
   kids_has: () => C.kidsN > 0 ? 'ano' : null,
@@ -4902,6 +4922,8 @@ function autoValueFor(el) {
 }
 function applyAutos() {
   let n = 0;   // kolik automatických hodnot se změnilo – jiné automatiky na nich mohou záviset
+  // pohlaví jednotlivce: platné rodné číslo má vždy přednost před ruční volbou Muž / Žena
+  if (C && C.P && C.P.p1.sexKnown && S.ov['p1.sex'] === 1) delete S.ov['p1.sex'];
   for (const el of $$('[data-auto]')) {
     const k = el.dataset.k;
     const av = autoValueFor(el);
@@ -4935,7 +4957,7 @@ function applyAutos() {
 const SHOWFN = {
   hypoPlan: () => C.hypoPlan,
   p2on: () => !!C.p2on,
-  female: (el, p) => { const P = C.P[p]; return P.sexKnown ? P.sex === 'F' : p === 'p2'; },
+  female: (el, p) => defFemale(p),
 };
 function resolveKey(a, el) {
   if (a[0] !== '@') return a;
@@ -5327,6 +5349,7 @@ let lastPersSig = '';
 function updatePersons() {
   const c = C;
   document.body.classList.toggle('no-p2', !c.p2on);
+  for (const el of $$('[data-pn]')) { const t = PN[el.dataset.pn]; if (el.textContent !== t) el.textContent = t; }
   for (const p of PERS) {
     const t = PN[p] + (c.P[p].first ? ' · ' + c.P[p].first : '');
     for (const el of $$(`[data-pname="${p}"]`)) if (el.textContent !== t) el.textContent = t;
@@ -5336,7 +5359,7 @@ function updatePersons() {
     const t = `Dítě ${k.i + 1}` + (k.first ? ' · ' + k.first : '');
     for (const el of $$(`[data-cname="${k.id}"]`)) if (el.textContent !== t) el.textContent = t;
   }
-  const sig = JSON.stringify([c.P.p1.first, c.P.p2.first, c.p2on, c.kids.map(k => [k.id, k.first])]) + '|' + dynOptsSig();
+  const sig = JSON.stringify([PN.p1, c.P.p1.first, c.P.p2.first, c.p2on, c.kids.map(k => [k.id, k.first])]) + '|' + dynOptsSig();
   if (sig !== lastPersSig) {
     lastPersSig = sig;
     fillDynSelects();
@@ -5376,7 +5399,7 @@ function tlPeople(c = C) {
     const P = c.P[p];
     const b = tlBirth(P.rc && P.rc.ok ? P.rc.date : null, P.age, ny);
     if (!b) continue;
-    const fem = P.sexKnown ? P.sex === 'F' : p === 'p2';
+    const fem = defFemale(p);
     const m = duchMonths(b.y, fem ? 'F' : 'M', c.kidsN);
     const ret = m == null ? (b.y < 1960 ? -Infinity : NaN) : b.f + m / 12;
     out.push({ id: p, name: P.first || PN[p], col: TL_PC[p], b, now: isFinite(P.age) ? Math.round(P.age) : ny - b.y, adult: true, ret,
@@ -7317,7 +7340,7 @@ function toggleNavSheet() {
 function restNo(p) {
   const qs = HQ_ALL.filter(q => !(q[3] === 'F' && !SHOWFN.female(null, p)) && !get(`h.${q[0]}.${p}`));
   if (!qs.length) { toast('Všechny otázky už jsou zodpovězené.'); return; }
-  confirmDlg('Doplnit „Ne“?', `U ${PN[p].toLowerCase() === 'partner' ? 'partnera' : 'partnerky'} se doplní odpověď „Ne“ u ${qs.length} nezodpovězených otázek. Použij jen tehdy, když jsi se na ně opravdu zeptal.`, 'Doplnit Ne', false).then(ok => {
+  confirmDlg('Doplnit „Ne“?', `U ${PN_GEN[PN[p]] || 'osoby'} se doplní odpověď „Ne“ u ${qs.length} nezodpovězených otázek. Použij jen tehdy, když jsi se na ně opravdu zeptal.`, 'Doplnit Ne', false).then(ok => {
     if (!ok) return;
     for (const q of qs) { const k = `h.${q[0]}.${p}`; put(k, 'ne'); mirror(k, null); }
     changed();
@@ -8864,7 +8887,7 @@ function duchPar(year) {
 function calcDuch(c) {
   const who = duchWho(), P = c.P[who] || {};
   const birth = parseDateLoose(get('kc.s.birth'));
-  const sex = get('kc.s.sex') || (P.sexKnown ? P.sex : (who === 'p2' ? 'F' : 'M'));
+  const sex = get('kc.s.sex') || (defFemale(who) ? 'F' : 'M');
   const kids = Math.max(0, Math.round(pctOf('kc.s.kids', 0)));
   const cap = !!get('kc.s.cap');
   const out = { who, birth, sex, kids, cap, name: P.first || PN[who] };
@@ -8939,7 +8962,7 @@ function calcDuch(c) {
 }
 function kpDuch() {
   return `<div class="kpanel" data-kp="duch"><div class="kgrid"><div class="kin">
-    ${CH('kc.s.who', 'Pro koho', [['p1', PN.p1], ['p2', PN.p2]], { sm: true, show: 'fn~p2on' })}
+    ${CH('kc.s.who', 'Pro koho', [['p1', pnSpan('p1')], ['p2', PN.p2]], { sm: true, show: 'fn~p2on' })}
     <div class="g g2">${F('kc.s.birth', 'Datum narození', { t: 'date', auto: 'kc_s_birth' })}${CH('kc.s.sex', 'Pohlaví', [['M', 'Muž'], ['F', 'Žena']], { sm: true, auto: 'kc_s_sex' })}</div>
     ${F('kc.s.kids', 'Vychované děti', { t: 'int', auto: 'kc_s_kids', ph: '0', show: 'eq~kc.s.sex~F', hint: 'Důchodový věk snižují jen ženám narozeným do roku 1972.' })}
     ${CB('kc.s.cap', 'Varianta se stropem 65 let – vláda ho slibuje, zatím neschválený')}
@@ -11475,9 +11498,12 @@ function heroHTML() {
     <div class="hero-l">
       <span class="hero-k">Složka klienta</span>
       <h1 class="hero-n" data-out="hero_name">Nový klient</h1>
+      <div class="hero-names">
+        <div class="hn-m">${CH('pers.mode', 'Analýza pro', [['par', 'Pár'], ['jednotlivec', 'Jednotlivce']], { sm: true, row: true })}${CH('p1.sex', '', [['M', 'Muž'], ['F', 'Žena']], { sm: true, row: true, auto: 'p1_sex', aria: 'Pohlaví klienta', show: 'eq~pers.mode~jednotlivec' })}</div>
+        <div class="hn-g">${F('p1.name', pnSpan('p1'), { ph: 'Jméno a příjmení' })}${F('p2.name', PN.p2, { ph: 'Jméno a příjmení', show: '!eq~pers.mode~jednotlivec' })}</div>
+      </div>
       <dl class="hero-f">
         <div><dt>Zpracováno</dt><dd data-out="hero_date">—</dd></div>
-        <div><dt>Poradce</dt><dd data-out="hero_adv">—</dd></div>
         <div><dt>Příští schůzka</dt><dd data-out="hero_next">—</dd></div>
       </dl>
       <div class="hero-a">
@@ -11506,12 +11532,14 @@ function isUserVal(k) {
   if (p) { const r = findRow(p.list, p.row); if (!r || rowEmpty(r, LCFG(p.list).ignore || [])) return false; }
   return true;
 }
+/** Jména se píšou v úvodní kartě – samotná jména sekci 13 ještě nerozpracují. */
+const HERO_KEYS = new Set(['p1.name', 'p2.name', 'p1.sex']);
 function secStates() {
   const per = {};
   for (const x of (CHK.I || [])) if (x.lvl !== 'tip') per[x.sec] = (per[x.sec] || 0) + 1;
   return $$('#main .sec[data-zone="an"]').filter(s => !s.classList.contains('printonly') && !s.classList.contains('sec-intro')).map(s => {
     let any = false;
-    for (const el of $$('[data-k]', s)) { if (isUserVal(el.dataset.k)) { any = true; break; } }
+    for (const el of $$('[data-k]', s)) { if (!HERO_KEYS.has(el.dataset.k) && isUserVal(el.dataset.k)) { any = true; break; } }
     if (!any) for (const p of $$('.pad[data-pad]', s)) if (padHas(p.dataset.pad)) { any = true; break; }
     return { id: s.dataset.sec, num: s.dataset.num, title: s.dataset.title, st: !any ? 0 : (per[s.dataset.sec] ? 1 : 2) };
   });
@@ -11535,7 +11563,6 @@ function writeHero() {
   setOut('hero_name', fam || 'Nový klient');
   for (const el of $$('[data-out="hero_name"]')) el.classList.toggle('ph', !fam);
   setOut('hero_date', get('s14.date') ? fmtDT(get('s14.date')) : '—');
-  setOut('hero_adv', String(get('s14.advisor') || SETTINGS.advisor || '').trim() || 'doplň v Nastavení');
   setOut('hero_next', get('s14.next') ? fmtDT(get('s14.next')) : 'nedomluvena');
 }
 function heroGo() {
