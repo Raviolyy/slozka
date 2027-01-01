@@ -898,6 +898,9 @@ body.in-plan.plan-dark .adv-zone{border-radius:0}
 .lt-r>.c.nv.chg input{color:var(--gold-ink);font-weight:600}
 .lt-r>.c.dv input{color:var(--ink-2)}
 .lt-r.is-linked>.c:first-child{box-shadow:inset 3px 0 0 var(--accent-tint)}
+/* Co mi pošlete: texty z propojených smluv bez štítků auto a bez šedého pozadí – tabulka má vypadat jednotně */
+[data-list="docs"] .is-auto .autob{display:none}
+[data-list="docs"] .c.is-auto .inp,[data-list="docs"] .is-auto>.inp{background:transparent}
 .ct-prem{border-top:1px solid var(--line-2);padding-top:16px;margin-top:4px}
 .ct-prem .nvf .inp{border-color:var(--gold-line)}
 .nvf .inp{border-color:var(--gold-line)}
@@ -1433,6 +1436,31 @@ body.dropping::after{content:"Pusť soubor – složka se otevře";position:fixe
 .ad-k small{display:block;font-size:12px;color:var(--muted)}
 .ad-k b{font-size:16px;color:var(--ink)}
 .ad-k b.ok{color:var(--good)}
+/* Životní pojištění – příjem dnes proti dávkám státu */
+.zb{display:grid;gap:7px;margin:4px 0 0}
+.zb-r{display:grid;grid-template-columns:168px minmax(0,1fr) 124px;gap:10px;align-items:center}
+.zb-l{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.2}
+.zb-l small{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+.zb-bar{display:flex;gap:2px;height:28px}
+.zb-bar>i{display:flex;align-items:center;padding:0 8px;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
+.zb-inc{background:var(--navy);color:#fff;border-radius:4px}
+.zb-st{background:var(--s0);color:#fff;border-radius:4px 0 0 4px}
+.zb-gap{background:repeating-linear-gradient(135deg,var(--surface-3) 0 6px,var(--surface) 6px 10px);color:var(--ink-2);border:1px dashed var(--line);border-radius:0 4px 4px 0}
+.zb-v{text-align:right;line-height:1.2}
+.zb-v b{display:block;font-size:14.5px;color:var(--ink);white-space:nowrap}
+.zb-v small{font-size:12px;color:var(--muted);white-space:nowrap}
+.zb-r.inc .zb-l{color:var(--navy)}
+.zp-k{margin-top:14px}
+.zp-k small+b+small{margin-top:2px}
+.zc-t{margin:14px 0 6px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.zc{width:100%;border-collapse:collapse}
+.zc th{text-align:left;font-size:13px;font-weight:600;color:var(--ink-2);padding:3px 10px 3px 0;white-space:nowrap;width:1%}
+.zc td{padding:3px 0}
+.zc td.r{text-align:right;width:52px;font-size:13px}
+.zc-bar i{display:block;height:14px;border-radius:0 3px 3px 0;background:var(--s0);min-width:2px}
+.zc tr.hl th,.zc tr.hl b{color:var(--ink);font-weight:800}
+.zc tr.hl .zc-bar i{background:var(--s1)}
+@media screen and (max-width:700px){.zb-r{grid-template-columns:110px minmax(0,1fr) 96px}}
 /* poplatky */
 .af-r{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0}
 .af-r span{font-size:13.5px;color:var(--ink-2)}
@@ -1505,6 +1533,14 @@ body.dropping::after{content:"Pusť soubor – složka se otevře";position:fixe
   body.print-adv #s-parg .hb-bar{height:6mm}
   body.print-adv #s-parg .hb-bar>i{font-size:7pt}
   body.print-adv #s-parg .hb-l{font-size:8pt}
+  body.print-adv #s-parg .zb-r{grid-template-columns:36mm minmax(0,1fr) 26mm;gap:2mm}
+  body.print-adv #s-parg .zb-bar{height:5.5mm}
+  body.print-adv #s-parg .zb-bar>i{font-size:7pt}
+  body.print-adv #s-parg .zb-l{font-size:8pt}
+  body.print-adv #s-parg .zb-l small,body.print-adv #s-parg .zb-v small{font-size:6.8pt}
+  body.print-adv #s-parg .zb-v b{font-size:9pt}
+  body.print-adv #s-parg .zc th,body.print-adv #s-parg .zc td.r{font-size:7.5pt}
+  body.print-adv #s-parg .zc-bar i{height:3mm}
   body.print-adv #s-parg .fd-w{display:grid;grid-template-columns:1.2fr 1fr;gap:6mm;align-items:start}
   body.print-adv #s-parg .fd{max-width:none;margin:0}
   body.print-adv #s-parg .fd-x{grid-template-columns:minmax(0,1fr);gap:2mm}
@@ -2522,7 +2558,7 @@ const IMG_PYR = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUE
 const TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const APPV = 10;
 /** Kdy byla tahle verze sestavená – podle toho poznáš, jestli prohlížeč nenačetl starou verzi z mezipaměti. */
-const BUILD = '30. 12. 2026 19:25';
+const BUILD = '1. 1. 2027 23:39';
 const LOGO = (document.getElementById('mp-logo-src') || {}).src || '';
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const $ = (s, r = document) => r.querySelector(s);
@@ -2821,10 +2857,10 @@ function addRow(name, preset = {}, focus = true) {
 async function delRow(name, id) {
   const r = findRow(name, id);
   if (!r) return;
-  if (name === 'docs' && r.src && r.src.startsWith('doc:')) {
-    const k = 'doc.' + r.src.slice(4) + '.need';
-    put(k, 'ne'); mirror(k); changed();
-    toast('U smlouvy v sekci je teď „Není třeba“.');
+  if (name === 'docs' && r.src && (r.src.startsWith('doc:') || r.src.startsWith('c:'))) {
+    S.f['docs.excl'] = [...new Set((get('docs.excl') || []).concat(r.src))];
+    changed();
+    toast('Odebráno. Vrátíš ho tlačítkem „Doplnit ze složky“.');
     return;
   }
   const cfg0 = LCFG(name);
@@ -3473,8 +3509,10 @@ function sec8() {
         CH(k('tax'), 'Daňové zvýhodnění:', [['vyuzivam', 'Využívám'], ['nevyuzivam', 'Nevyužívám']], { row: true })) +
       G('g2', F(k('dps_own'), 'Vlastní vklad do DPS', { t: 'money', u: 'Kč/měs.' }), `<div class="calc" data-outh="dps_calc_${p}" style="margin:0"></div>`) +
       `<div class="panel q"><div class="pq-t">Otevřená otázka</div><div class="pq-q">Jak by měl vypadat Váš důchod — představa měsíčního příjmu, cíle, běžný rok v důchodu?</div>${F(k('vision'), '', { t: 'area', rows: 3, aria: 'Představa o důchodu' })}</div>` +
-      G('g3 g3m2', F(k('want'), 'Představa měsíčního příjmu v důchodu', { t: 'money', u: 'Kč/měs.' }), F(k('state'), 'Z toho státní důchod (odhad)', { t: 'money', u: 'Kč/měs.', ph: 'nepovinné' }), F(k('years'), 'Počet let v důchodu', { t: 'int', u: 'let', ph: '25', pp: 1 })) +
-      `<div class="band" style="border-style:dashed;background:#fff"><span class="bl" style="color:var(--navy)">Orientační potřeba kapitálu:</span><span class="muted" style="font-size:13px" data-out="pens_formula_${p}">(Částka/m × 12 × 25 let, dnešní ceny, bez výnosu)</span><b class="out" data-out="pens_cap_${p}">—</b></div>` +
+      G('g3 g3m2', F(k('want'), 'Představa příjmu v důchodu (dnešní ceny)', { t: 'money', u: 'Kč/měs.' }), F(k('state'), 'Z toho státní důchod (odhad, dnešní ceny)', { t: 'money', u: 'Kč/měs.', ph: 'nepovinné', auto: 'pens_state', hint: 'auto = odhad podle zákona z čistého příjmu' }), F(k('years'), 'Počet let v důchodu', { t: 'int', u: 'let', ph: '25', pp: 1 })) +
+      G('g4', F(k('start'), 'Už naspořeno na penzi', { t: 'money', u: 'Kč', ph: '0' }), F(k('retage'), 'Odchod do důchodu ve věku', { t: 'int', u: 'let', ph: 'podle zákona' }),
+        F(k('@infl'), 'Inflace', { t: 'pct', u: '% ročně', ph: '2,5', pp: 1 }), F(k('@rate'), 'Očekávaný výnos', { t: 'pct', u: '% p.a.', auto: 'pens_rate' })) +
+      `<div class="band" style="border-style:dashed;background:#fff"><span class="bl" style="color:var(--navy)">Potřebný kapitál k důchodu:</span><span class="muted" style="font-size:13px" data-out="pens_formula_${p}">(Částka/m × 12 × 25 let)</span><b class="out" data-out="pens_cap_${p}">—</b></div>` +
       `<div class="calc" data-outh="pens_calc_${p}"></div>` +
       BAND('blue', 'Měsíční částka schopen/na odkládat na penzi:', inputHTML(k('monthly'), { t: 'money', u: 'Kč/měs.', aria: 'Měsíční částka na penzi' }));
   };
@@ -3579,9 +3617,9 @@ function sec14() {
     PERS.map(p => ({ p, cells: [pnSpan(p), cin(p + '.phone', { t: 'tel', v: 'phone', aria: 'Telefon' }) + '<span class="msg"></span>', cin(p + '.email', { t: 'email', v: 'email', aria: 'E-mail' }) + '<span class="msg"></span>', cin(p + '.acct', { v: 'acct', aria: 'Číslo účtu', ph: '123456789/0800' }) + '<span class="msg"></span>', cin(p + '.benef', { aria: 'Obmyšlená osoba' }), ccb(p + '.op_photo', 'OP vyfotit')] })));
   const ident = p => `<div class="lc" data-p="${p}"><div class="lc-h"><b>${pnSpan(p)}</b><span class="sub" data-pname-only="${p}"></span></div><div class="lc-b">
       ${G('g2', F(p + '.addr', 'Adresa trvalého bydliště'), F(p + '.addr2', 'Korespondenční adresa', { ph: 'jen pokud je jiná' }))}
-      ${G('g4', F(p + '.birthplace', 'Místo narození'), F(p + '.citizen', 'Státní občanství', { list: 'dl-citizen', ph: 'Česká republika' }), F(p + '.op_no', 'Číslo OP'), F(p + '.op_valid', 'Platnost OP do', { t: 'date' }))}
-      ${G('g4', YNF(p + '.pep', 'Politicky exponovaná osoba?', { sm: true }), CH(p + '.taxres', 'Daňová rezidence', [['cz', 'ČR'], ['jina', 'Jiná']], { sm: true }), F(p + '.marital', 'Rodinný stav', { t: 'select', opts: MARITAL }), F(p + '.emp', 'Typ příjmu / smlouvy', { t: 'select', opts: EMP }))}
-      ${G('g2', F(p + '.employer', 'Zaměstnavatel / IČO'), F(p + '.emp_since', 'Zaměstnán / podniká od', { ph: 'MM/RRRR' }))}
+      ${G('g4', F(p + '.op_no', 'Číslo OP'), F(p + '.op_valid', 'Platnost OP do', { t: 'date' }), F(p + '.op_by', 'OP vydal', { ph: 'např. MěÚ Dačice', cls: 'span2' }))}
+      ${G('g4', F(p + '.birthplace', 'Místo narození'), F(p + '.citizen', 'Státní občanství', { list: 'dl-citizen', ph: 'Česká republika' }), YNF(p + '.pep', 'Politicky exponovaná osoba?', { sm: true }), CH(p + '.taxres', 'Daňová rezidence', [['cz', 'ČR'], ['jina', 'Jiná']], { sm: true }))}
+      ${G('g4', F(p + '.marital', 'Rodinný stav', { t: 'select', opts: MARITAL }), F(p + '.emp', 'Typ příjmu / smlouvy', { t: 'select', opts: EMP }), F(p + '.employer', 'Zaměstnavatel / IČO'), F(p + '.emp_since', 'Zaměstnán / podniká od', { ph: 'MM/RRRR' }))}
     </div></div>`;
   return SEC('osobni', 13, 'Osobní a rodinné údaje',
     `<div class="hn-m">` + CH('pers.mode', 'Analýza pro:', [['par', 'Pár (partner + partnerka)'], ['jednotlivec', 'Jednotlivce']], { row: true, sm: true }) + CH('p1.sex', '', [['M', 'Muž'], ['F', 'Žena']], { sm: true, row: true, auto: 'p1_sex', aria: 'Pohlaví klienta', show: 'eq~pers.mode~jednotlivec' }) + `</div><div style="height:12px"></div>` +
@@ -3902,17 +3940,23 @@ const uniqJoin = a => [...new Set(a.map(x => String(x || '').trim()).filter(Bool
 const DOC_SEC = [
   ['banka', 'Výpisy z účtů a spoření', () => uniqJoin(rowsIf('accounts').filter(a => !['majetek', 'hotovost'].includes(a.kind)).map(a => a.inst))],
   ['bydleni', 'Úvěrová smlouva', () => uniqJoin(rowsIf('debts').filter(d => d.type === 'hypo').map(d => d.company))],
-  ['penze', 'Smlouva penzijního spoření / ŽP', () => uniqJoin(rowsIf('accounts').filter(a => ['dps', 'zp'].includes(a.kind)).map(a => a.inst))],
+  ['deti', 'Smlouvy spoření pro děti', () => String(get('s6.product') || '').trim()],
+  ['penze', 'Smlouva penzijního spoření / ŽP', () => uniqJoin(rowsIf('accounts').filter(a => ['dps', 'zp'].includes(a.kind)).map(a => a.inst).concat(PP.map(p => get(`s8.${p}.product`))))],
   ['invest', 'Výpis z investic', () => uniqJoin(rowsIf('accounts').filter(a => a.kind === 'invest').map(a => a.inst))],
   ['zavazky', 'Úvěrové smlouvy / výpisy', () => uniqJoin(rowsIf('debts').map(d => d.company))],
-  ['zajisteni', 'Pojistná smlouva – životní pojištění', () => uniqJoin(rowsIf('lifeins').map(r => r.insurer))],
-  ['nezivot', 'Smlouvy neživotního pojištění', () => uniqJoin(rowsIf('vehicles').filter(v => v.contract !== 'nema').map(v => v.nl_ins).concat(rowsIf('properties').filter(o => o.contract !== 'nema').map(o => o.nl_ins), rowsIf('nonlife').map(r => r.insurer)))],
+  ['zajisteni', 'Pojistná smlouva – životní pojištění', () => uniqJoin(rowsIf('lifeins').map(r => r.insurer).concat(planHave('zpc')))],
+  ['nezivot', 'Smlouvy neživotního pojištění', () => uniqJoin(rowsIf('vehicles').filter(v => v.contract !== 'nema').map(v => v.nl_ins).concat(rowsIf('properties').filter(o => o.contract !== 'nema').map(o => o.nl_ins), rowsIf('nonlife').map(r => r.insurer).concat(planHave('majc'), planHave('autc'))))],
 ];
 const docSec = id => DOC_SEC.find(x => x[0] === id);
+/** Položka smlouvy podle zdroje řádku (c:seznam:id) – seznam smluv se počítá jednou za přepočet. */
+let _docItemsAt = -1, _docItems = [];
+function docItem(src) { if (_docItemsAt !== RECALC_N) { _docItems = docItems(); _docItemsAt = RECALC_N; } return _docItems.find(x => x.src === src); }
+/** Pojišťovny smluv, které klient už má a jsou zapsané jen v plánu (ne nové návrhy). */
+function planHave(list) { return rowsIf(list).filter(r => !r.src && (get(rk(list, r.id, 'status')) || r.status) !== 'new').map(r => get(rk(list, r.id, 'insurer')) || r.insurer); }
 Object.assign(LISTS, {
   docs: {
     view: 'table', add: 'Přidat dokument', printBlank: 3, ignore: ['src'], rowCls: r => (r.src ? 'is-linked' : ''),
-    emptyText: 'Zatím nic. Smlouvy se sem přidají samy, když v sekci zaškrtneš Smlouva a vybereš Dodat. Další přidáš tlačítky níže.',
+    emptyText: 'Zatím nic. Smlouvy se sem přidají samy, když v hlavičce sekce zaškrtneš Smlouva. Nebo klikni na Doplnit ze složky.',
     quick: DOC_QUICK.slice(0, 10).map(x => [x, { what: x, form: 'foto' }]).concat([['Vlastní', {}]]), quickMore: 4,
     cols: [
       { f: 'what', l: 'Dokument / smlouva', w: '1.9fr', cls: 'wide', o: { list: 'dl-docs', auto: 'lk' } },
@@ -3936,51 +3980,78 @@ function secNext() {
     `<p class="note printonly">Pro: <b data-out="tb_client"></b></p>` +
     meet +
     SH('Co mi prosím pošlete') +
-    `<p class="hint noprint" style="margin:-4px 0 10px">Smlouvy, u kterých v sekci zaškrtneš <b>Smlouva</b> a vybereš <b>Dodat</b>, se sem přidají samy. U každé vyber, jakou formou ji klient pošle. <b>Doplnit ze složky</b> vytáhne smlouvy, které jste dnes prošli, <b>Poslat klientovi</b> z toho udělá hotovou zprávu do e-mailu nebo na WhatsApp.</p>` +
+    `<p class="hint noprint" style="margin:-4px 0 10px">Smlouvy, u kterých v hlavičce sekce zaškrtneš <b>Smlouva</b>, se sem přidají samy (<b>Není třeba</b> je zase odebere). U každé vyber, jakou formou ji klient pošle. <b>Doplnit ze složky</b> vytáhne smlouvy, které jste dnes prošli, <b>Poslat klientovi</b> z toho udělá hotovou zprávu do e-mailu nebo na WhatsApp.</p>` +
     LIST('docs') + tools +
     SH('Úkoly z dnešní schůzky') + LIST('tasks'),
     { doc: false, pb: true, sub: 'Kdy se sejdeme, co připravím já a co mi do té doby pošle klient.' });
 }
-/** Doplní do seznamu dokumenty ze smluv, které jsou ve složce. */
-function nxScan() {
-  const have = new Set(rowsIf('docs').map(r => nrmName(r.what) + '|' + nrmName(r.inst)));
-  const add = [];
-  const push = (what, inst, form) => {
-    what = String(what || '').trim(); if (!what) return;
-    const k = nrmName(what) + '|' + nrmName(inst || '');
-    if (have.has(k)) return;
-    have.add(k); add.push({ what, inst: String(inst || '').trim(), form: form || 'foto' });
-  };
-  /* „Smlouva: fyzicky / elektronicky“ z karty rovnou napoví formu */
-  const fm = c => c === 'el' ? 'mail' : c === 'fyz' ? 'foto' : 'foto';
-  const pn = p => { const x = p && personInfo(p); return x && x.name ? x.name : ''; };
-  for (const r of rowsIf('lifeins')) {
-    if (isEmptyVal(r.insurer) && isEmptyVal(r.prem) && isEmptyVal(r.death)) continue;
-    push('Životní pojištění' + (pn(r.person) ? ' – ' + pn(r.person) : ''), r.insurer, 'mail');
+/** Všechny smlouvy a výpisy, které klient má – jedna položka = jedna smlouva. Každá patří k jedné sekci (zaškrtávátko „Smlouva“ v její hlavičce).
+    Název: druh dokumentu (upřesnění v závorce), instituce zvlášť. Nové návrhy z Plánu (stav „Nová“) se od klienta nechtějí. */
+function docItems() {
+  const out = [];
+  const pn = p => { const x = p && personInfo(p); return x ? (x.first || x.name || '') : ''; };   // křestní jméno stačí
+  const filled = (r, fs) => fs.some(f => !isEmptyVal(r[f]));
+  const gv = (list, r, f) => String(get(rk(list, r.id, f)) || r[f] || '').trim();
+  const planOld = (list, r) => !r.src && gv(list, r, 'status') !== 'new';
+  const nm = (what, det) => what + (det ? ` (${det})` : '');
+  const add = (sec, src, what, inst, form) => out.push({ sec, src: 'c:' + src, what, inst: String(inst || '').trim(), form });
+  const cf = c => (c === 'el' ? 'mail' : 'foto');
+  const ACC = { bezny: ['banka', 'Výpis z běžného účtu'], sporici: ['banka', 'Výpis ze spořicího účtu'], termin: ['banka', 'Smlouva o termínovaném vkladu'],
+    stavebko: ['banka', 'Smlouva o stavebním spoření'], jine: ['banka', 'Smlouva / výpis'], dps: ['penze', 'Smlouva o penzijním spoření'],
+    zp: ['penze', 'Smlouva investičního životního pojištění'], invest: ['invest', 'Výpis z investic'] };
+  for (const a of rowsIf('accounts')) {
+    const d = ACC[a.kind]; if (!d || !filled(a, ['inst', 'amount', 'monthly'])) continue;
+    add(d[0], 'accounts:' + a.id, nm(d[1], pn(a.who)), a.inst, 'portal');
   }
-  for (const r of rowsIf('nonlife')) push(r.what || 'Pojistná smlouva', r.insurer, fm(r.contract));
+  const FIN = { rez: ['banka', 'Výpis ze spořicího účtu'], ss: ['banka', 'Smlouva o stavebním spoření'], jine: ['banka', 'Smlouva / výpis'], dps: ['penze', 'Smlouva o penzijním spoření'],
+    zp: ['penze', 'Smlouva investičního životního pojištění'], inv: ['invest', 'Výpis z investic'], uver: ['zavazky', 'Úvěrová smlouva'] };
+  for (const r of rowsIf('finp')) {
+    if (r.src) continue;
+    const d = FIN[finType(r)]; if (!d || !(gv('finp', r, 'inst') || filled(r, ['cur', 'monthly']))) continue;
+    add(d[0], 'finp:' + r.id, nm(d[1], pn(gv('finp', r, 'owner'))), gv('finp', r, 'inst'), d[0] === 'zavazky' ? 'mail' : 'portal');
+  }
+  /* penze zapsaná jen textem v sekci 7, když v účtech penzijní spoření není */
+  if (!out.some(x => x.sec === 'penze')) for (const p of PP) {
+    const prod = String(get(`s8.${p}.product`) || '').trim();
+    if (prod && get(`s8.${p}.saving`) !== 'ne') add('penze', 's8:' + p, nm('Smlouva o penzijním spoření', pn(p)), prod, 'portal');
+  }
+  const kidsProd = String(get('s6.product') || '').trim();
+  if (kidsProd && get('s6.saving') !== 'ne') add('deti', 's6', 'Smlouva spoření pro děti', kidsProd, 'portal');
+  for (const d of rowsIf('debts')) {
+    if (!filled(d, ['company', 'amount', 'payment'])) continue;
+    const DS = { hypo: 'hypotéka', spotreb: 'spotřebitelský úvěr', leasing: 'leasing / autoúvěr', karta: 'kreditní karta', ktk: 'kontokorent', nebank: 'nebankovní půjčka' };
+    add(d.type === 'hypo' ? 'bydleni' : 'zavazky', 'debts:' + d.id, nm('Úvěrová smlouva', DS[d.type] || ''), d.company, 'mail');
+  }
+  for (const r of rowsIf('lifeins')) {
+    if (!filled(r, ['insurer', 'prem', 'death', 'inv', 'ci', 'acc', 'pn'])) continue;
+    add('zajisteni', 'lifeins:' + r.id, nm('Smlouva životního pojištění', pn(r.person)), r.insurer, 'mail');
+  }
+  for (const r of rowsIf('zpc')) if (planOld('zpc', r)) add('zajisteni', 'zpc:' + r.id, nm('Smlouva životního pojištění', pn(gv('zpc', r, 'person'))), gv('zpc', r, 'insurer'), 'mail');
   for (const v of rowsIf('vehicles')) {
     if (v.contract === 'nema') continue;
-    const t = [v.make, v.rz].filter(Boolean).join(' ');
-    push('Pojištění vozidla' + (t ? ' – ' + t : ''), v.nl_ins, fm(v.contract));
+    add('nezivot', 'vehicles:' + v.id, nm('Pojistná smlouva k vozidlu', [v.make, v.rz].filter(Boolean).join(', ')), v.nl_ins, cf(v.contract));
   }
+  for (const r of rowsIf('autc')) if (planOld('autc', r)) add('nezivot', 'autc:' + r.id, nm('Pojistná smlouva k vozidlu', gv('autc', r, 'car')), gv('autc', r, 'insurer'), 'foto');
   for (const o of rowsIf('properties')) {
     if (o.contract === 'nema') continue;
-    push('Pojištění nemovitosti' + (o.addr ? ' – ' + String(o.addr).split(',')[0] : ''), o.nl_ins, fm(o.contract));
+    add('nezivot', 'properties:' + o.id, nm('Pojistná smlouva k nemovitosti', String(o.addr || '').split(',')[0].trim()), o.nl_ins, cf(o.contract));
   }
-  for (const a of rowsIf('accounts')) {
-    if (!['stavebko', 'dps', 'invest', 'zp', 'termin'].includes(a.kind)) continue;
-    if (isEmptyVal(a.inst) && isEmptyVal(a.amount) && isEmptyVal(a.monthly)) continue;
-    push((ACC_T[a.kind] || 'Spoření') + ' – výpis / smlouva', a.inst, 'portal');
+  for (const r of rowsIf('majc')) if (planOld('majc', r)) add('nezivot', 'majc:' + r.id, nm('Pojistná smlouva k majetku', gv('majc', r, 'addr').split(',')[0].trim()), gv('majc', r, 'insurer'), 'foto');
+  for (const r of rowsIf('nonlife')) {
+    if (!filled(r, ['what', 'insurer', 'no', 'price'])) continue;
+    add('nezivot', 'nonlife:' + r.id, nm('Pojistná smlouva', String(r.what || '').trim()), r.insurer, cf(r.contract));
   }
-  for (const d of rowsIf('debts')) {
-    if (isEmptyVal(d.company) && isEmptyVal(d.amount)) continue;
-    push((DEBT_T[d.type] || 'Úvěr') + ' – smlouva', d.company, 'mail');
-  }
-  if (!add.length) { toast('Ze složky už je v seznamu všechno.'); return; }
-  for (const x of add) addRow('docs', x, false);
-  renderList('docs'); changed();
-  toast(`Doplněno ${add.length} ${plural(add.length, 'dokument', 'dokumenty', 'dokumentů')} – zkontroluj formu a pošli klientovi.`);
+  return out;
+}
+/** Doplnit ze složky = zaškrtne „Smlouva → Dodat“ u každé sekce, kde klient nějakou smlouvu má. Seznam se pak plní stejně jako ze sekcí. */
+function nxScan() {
+  const secs = [...new Set(docItems().map(x => x.sec))];
+  const before = rowsIf('docs').length;
+  S.f['docs.excl'] = [];
+  for (const id of secs) { put('doc.' + id, true); put('doc.' + id + '.need', 'dodat'); mirror('doc.' + id); mirror('doc.' + id + '.need'); }
+  changed();
+  const n = rowsIf('docs').length - before;
+  toast(!secs.length ? 'Ve složce zatím nejsou žádné smlouvy ani účty.' : n > 0 ? `Doplněno ${n} ${plural(n, 'dokument', 'dokumenty', 'dokumentů')} – zkontroluj formu a pošli klientovi.` : 'Ze složky už je v seznamu všechno.');
 }
 const NX_DAY = ['v neděli', 'v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu'];
 /** Termín příští schůzky česky: „ve čtvrtek 4. 12. 2026 v 17:00“. */
@@ -4009,7 +4080,7 @@ function nxText() {
     L.push('', 'Prosím vás o tyto dokumenty:');
     docs.forEach(r => {
       const inst = String(r.inst || '').trim();
-      const head = String(r.what).trim() + (inst ? ` (${inst})` : '');
+      const head = String(r.what).trim() + (inst ? ` – ${inst}` : '');
       const f = DOC_FORM_T[r.form];
       const how = f ? ' → ' + f.charAt(0).toLowerCase() + f.slice(1) : '';
       L.push('• ' + head + how + (String(r.note || '').trim() ? ' (' + String(r.note).trim() + ')' : ''));
@@ -4889,6 +4960,9 @@ function compute() {
 const rowOf = el => { const p = parseLK(el.dataset.k || el.dataset.for || ''); return p ? findRow(p.list, p.row) : null; };
 const AUTO = {
   age_p1: () => (C.P.p1.rc && C.P.p1.rc.ok) ? String(ageFrom(C.P.p1.rc.date)) : null,
+  pens_state: el => { const p = String(el && el.dataset.k || '').split('.')[1]; const v = PP.includes(p) ? stateEst(C, p) : null; return v > 0 ? fm(v) : null; },
+  arg_z_inc: () => { const v = C && C.P && C.P.p1.inc; return v > 0 ? fm(v) : null; },
+  pens_rate: () => (isFinite(C.illRate) ? String(C.illRate).replace('.', ',') : null),
   p1_sex: () => C.P.p1.sexKnown ? C.P.p1.sex : null,
   age_p2: () => (C.P.p2.rc && C.P.p2.rc.ok) ? String(ageFrom(C.P.p2.rc.date)) : null,
   child_age: el => { const r = rowOf(el); const b = r && parseBirth(r.rc); return b && b.ok ? String(ageFrom(b.date)) : null; },
@@ -5148,20 +5222,32 @@ function writeOuts() {
         (base > 48000 ? `<br><span class="muted">Souhrnný limit 48 000 Kč/rok platí společně pro DPS, DIP, životní pojištění a pojištění dlouhodobé péče.</span>` : '');
     }
     setOut('dps_calc_' + p, dps, true);
+    /* Představa i státní důchod jsou v dnešních cenách. Do dne odchodu do důchodu se navýší o inflaci; v důchodu
+       peníze vydělávají aspoň na inflaci, takže potřebný kapitál = měsíční částka v cenách roku odchodu × 12 × počet let. */
     const want = num(`s8.${p}.want`), st8 = num(`s8.${p}.state`);
     const years8 = isFinite(dec(`s8.${p}.years`)) ? dec(`s8.${p}.years`) : 25;
     const gapM = Math.max(0, want - st8);
     const cap = gapM * 12 * years8;
     c.pensCap += cap;
-    setOut('pens_formula_' + p, `(Částka/m × 12 × ${years8} let, dnešní ceny, bez výnosu)`);
-    setOut('pens_cap_' + p, want > 0 ? kc(cap) : '—');
+    const infl8 = pctOf('s8.infl', 2.5), rate8 = pctOf('s8.rate', c.illRate), start8 = num(`s8.${p}.start`);
+    const R8 = pensRet(c, p);
+    const n8 = R8 ? R8.n : NaN, grow = n8 > 0 ? Math.pow(1 + infl8 / 100, n8 / 12) : 1;
+    const gapF = gapM * grow, capF = cap * grow;
+    setOut('pens_formula_' + p, R8 && n8 > 0 ? `(${kcm(gapF)} × 12 × ${years8} let, v cenách roku ${R8.date.getFullYear()})` : `(Částka/m × 12 × ${years8} let)`);
+    setOut('pens_cap_' + p, want > 0 ? kc(capF) : '—');
     let pc = '';
-    const agP = c.P[p].age;
-    if (want > 0 && isFinite(agP) && agP < 65) {
-      const m = (65 - agP) * 12;
-      pc = `Do 65 let zbývá ${yrs(65 - agP)} → odkládat <b>${kcm(cap / m)}</b> bez výnosu, nebo <b>${kcm(pmtFV(cap, c.illRate / 1200, m))}</b> při výnosu ${nf1.format(c.illRate)} % p.a.`;
+    if (want > 0 && R8 && n8 > 0) {
+      const ageT = `${Math.floor(R8.retM / 12)} let` + (R8.retM % 12 ? ` a ${R8.retM % 12} měs.` : '');
+      const p0 = Math.max(0, (capF - start8) / n8), pR = pmtX(capF, start8, kRate(rate8), n8, kDue());
+      const startF = fvX(start8, 0, kRate(rate8), n8, false);
+      pc = `Do důchodu od ${fmtMY(R8.date)} (ve věku ${ageT}${R8.byLaw ? ' podle zákona' : ''}) zbývá ${fmtMonths(n8)}.` +
+        `<br>Při inflaci ${nf1.format(infl8)} % ročně bude dnešních ${kcm(gapM)} v roce ${R8.date.getFullYear()} odpovídat <b>${kcm(gapF)}</b> – potřebný kapitál <b>${kc(capF)}</b> <span class="muted">(v dnešních cenách ${kc(cap)})</span>.` +
+        (start8 > 0 ? `<br>Už naspořených ${kc(start8)} vyroste při výnosu ${nf1.format(rate8)} % p.a. na ${kc(startF)}.` : '') +
+        (pR > 0 ? `<br>Odkládat měsíčně: <b>${kcm(pR)}</b> při výnosu ${nf1.format(rate8)} % p.a., nebo <b>${kcm(p0)}</b> bez výnosu.`
+          : `<br><b>Už naspořená částka při výnosu ${nf1.format(rate8)} % p.a. stačí</b> – měsíčně není potřeba nic přidávat${p0 > 0 ? ` (bez výnosu by chybělo ${kcm(p0)} měsíčně)` : ''}.`);
       if (st8 > 0) pc += ` <span class="muted">Počítáno s ${kcm(gapM)} nad odhad státního důchodu.</span>`;
-    } else if (want > 0) pc = '<span class="muted">Doplň věk (sekce 1 nebo 13) – dopočítá se, kolik měsíčně odkládat.</span>';
+    } else if (want > 0 && R8) pc = '<span class="muted">Podle zadaného věku už je v důchodu – uprav „Odchod do důchodu ve věku“.</span>';
+    else if (want > 0) pc = '<span class="muted">Doplň věk nebo rodné číslo (sekce 1 nebo 13) – dopočítá se, kolik měsíčně odkládat.</span>';
     setOut('pens_calc_' + p, pc, true);
   }
 
@@ -5365,6 +5451,35 @@ function updatePersons() {
     fillDynSelects();
   }
 }
+/** Kdy osoba půjde do důchodu: věk zadaný ručně, jinak důchodový věk podle zákona (rok narození, pohlaví, děti), jinak 65 let.
+    Vrací počet měsíců do důchodu (n), datum odchodu, věk v měsících a zda jde o zákonný věk. */
+function pensRet(c, p) {
+  const P = c.P[p], now = new Date();
+  const birth = P.rc && P.rc.ok ? P.rc.date : null;
+  const by = birth ? birth.getFullYear() : (isFinite(P.age) ? now.getFullYear() - P.age : NaN);
+  const man = dec(`s8.${p}.retage`), manOk = isFinite(man) && man > 0;
+  const stat = duchMonths(by, defFemale(p) ? 'F' : 'M', c.kidsN);
+  const retM = manOk ? Math.round(man * 12) : (stat || 65 * 12);
+  let n, date;
+  if (birth) { date = addMon(birth, retM); n = (date.getFullYear() - now.getFullYear()) * 12 + date.getMonth() - now.getMonth(); }
+  else if (isFinite(P.age)) { n = retM - Math.round(P.age * 12); date = new Date(now.getFullYear(), now.getMonth() + n, 1); }
+  else return null;
+  return { n, date, retM, byLaw: !manOk && !!stat };
+}
+/** Odhad státního starobního důchodu v dnešních penězích (parametry 2027) – stejný vzorec jako kalkulačka důchodu:
+    hrubá mzda odhadnutá z čistého příjmu, pojištění od 20 let do odchodu do důchodu, procento za rok podle roku odchodu (reforma 2025).
+    Bez růstu reálných mezd, tedy spíš opatrný odhad. */
+function stateEst(c, p) {
+  const P = c.P[p], inc = P && P.inc;
+  if (!(inc > 0)) return null;
+  const R = pensRet(c, p);
+  if (!R) return null;
+  const gross = roundTo(inc > 2570 ? (inc - 2570) / 0.734 : inc, 100);
+  const par = duchPar(R.date.getFullYear());
+  const V = par.p1 * Math.min(gross, DUCH.rh1) + 0.26 * Math.max(0, Math.min(gross, DUCH.rh2) - DUCH.rh1);
+  const yrs = Math.max(0, Math.floor(R.retM / 12 - 20 + 1e-9));
+  return Math.round(DUCH.zv + Math.max(DUCH.zv, V * yrs * par.py));
+}
 /* sekce, které se vyplňují zvlášť za klienta a za partnerku (Rodiče, Penze) */
 const PP = ['p1', 'p2'];
 const psum = (pfx, f) => PP.reduce((a, p) => a + num(`${pfx}.${p}.${f}`), 0);
@@ -5477,7 +5592,9 @@ function renderTimeline() {
 /* ---------------- hlavní přepočet ---------------- */
 let calcQueued = false;
 function queueCalc() { if (calcQueued) return; calcQueued = true; requestAnimationFrame(() => { calcQueued = false; recalc(); }); }
+let RECALC_N = 0;   // počítadlo přepočtů – mezipaměť seznamu smluv (docItem) platí jen v rámci jednoho
 function recalc() {
+  RECALC_N++;
   C = compute();
   let ch = syncLinks();
   ch.forEach(renderList);
@@ -5521,7 +5638,7 @@ const shortQ = q => { const s = q.replace(/\s*\(.*$/, '').replace(/\?$/, ''); re
 
 function identMissing(p) {
   const out = [];
-  const req = [[p + '.name', 'jméno'], [p + '.rc', 'rodné číslo'], [p + '.addr', 'adresa'], [p + '.citizen', 'občanství'], [p + '.op_no', 'číslo OP'], [p + '.op_valid', 'platnost OP'], [p + '.pep', 'PEP'], [p + '.taxres', 'daňová rezidence']];
+  const req = [[p + '.name', 'jméno'], [p + '.rc', 'rodné číslo'], [p + '.addr', 'adresa'], [p + '.citizen', 'občanství'], [p + '.op_no', 'číslo OP'], [p + '.op_valid', 'platnost OP'], [p + '.op_by', 'kdo vydal OP'], [p + '.pep', 'PEP'], [p + '.taxres', 'daňová rezidence']];
   for (const [k, t] of req) if (emptyK(k)) out.push([k, t]);
   return out;
 }
@@ -5569,6 +5686,7 @@ function runChecks() {
       need(g, 'osobni', p + '.citizen', 'Státní občanství');
       need(g, 'osobni', p + '.op_no', 'Číslo občanského průkazu');
       need(g, 'osobni', p + '.op_valid', 'Platnost občanského průkazu');
+      need(g, 'osobni', p + '.op_by', 'Kdo vydal občanský průkaz');
       need(g, 'osobni', p + '.phone', 'Telefon');
       need(g, 'osobni', p + '.email', 'E-mail');
       need(g, 'osobni', p + '.job', 'Povolání (co přesně dělá)');
@@ -6419,10 +6537,16 @@ function migrate(st) {
   if (!(s.v >= 9)) migrateV9(s);
   if (!(s.v >= 10)) migrateV10(s);
   migrateIdealPoj(s);
+  migratePensState(s);
   s.v = APPV;
   return s;
 }
 /** Ideál z doby, kdy bylo jedno „Pojištění“: rozdělí se na životní a neživotní (6 : 2). Bez verze – opakované spuštění nic nemění. */
+/** Státní důchod v penzi má nově automatický odhad – hodnota zapsaná dřív ručně se nesmí přepsat. */
+function migratePensState(s) {
+  s.ov = s.ov || {};
+  for (const p of ['p1', 'p2']) { const k = `s8.${p}.state`; if (!isEmptyVal(s.f[k]) && s.ov[k] == null) s.ov[k] = 1; }
+}
 function migrateIdealPoj(s) {
   const v = parseDec(s.f['arg.i.poj']);
   if (isFinite(v)) for (const k of ['pojz', 'pojn']) if (isEmptyVal(s.f['arg.i.' + k])) s.f['arg.i.' + k] = String(idealPojSplit(v, k)).replace('.', ',');
@@ -8611,7 +8735,62 @@ function writeArg() {
   setOut('arg_mil', argMilOut(), true);
   setOut('arg_long', argLongOut(), true);
   setOut('arg_inf', argInfOut(), true);
+  setOut('arg_zp', argZpOut(), true);
   for (const b of $$('[data-ab]')) { const off = !!get('arg.np.' + b.dataset.ab); b.classList.toggle('np', off); const c = $('[data-act="arg-prn"]', b); if (c) { c.classList.toggle('on', !off); c.setAttribute('aria-pressed', off ? 'false' : 'true'); $('span', c).textContent = off ? 'Netisknout' : 'Tisknout'; } }
+}
+/* ---- Životní pojištění: co dá stát, když klient nemůže pracovat nebo zemře ----
+   Nemocenská 2027: redukční hranice 1 723 / 2 584 / 5 167 Kč (sdělení MPSV 185/2026 Sb.), 90/60/30 %, dávka 60 % (15.–30. den), 66 % (31.–60.), 72 % (od 61. dne).
+   Invalidní důchod: základní výměra + procentní výměra z výpočtového základu za dobu pojištění od 20 let do důchodového věku (dopočtená doba);
+   III. stupeň plná sazba za rok (jako starobní v daném roce), II. polovina, I. třetina; minimum procentní výměry 10 / 5 / 3,33 % průměrné mzdy.
+   Vdovský důchod = základní výměra + 50 % procentní výměry inv. důchodu III. st. zemřelého, sirotčí + 40 %. Dávky se nedaní → srovnání s čistým příjmem. */
+const ZP_RH = [1723, 2584, 5167];
+function argZpCalc(inc) {
+  const gross = roundTo(inc > 2570 ? (inc - 2570) / 0.734 : inc, 100);
+  const dvz = gross * 12 / 365;
+  const red = 0.9 * Math.min(dvz, ZP_RH[0]) + 0.6 * Math.max(0, Math.min(dvz, ZP_RH[1]) - ZP_RH[0]) + 0.3 * Math.max(0, Math.min(dvz, ZP_RH[2]) - ZP_RH[1]);
+  const par = duchPar(Math.max(2027, new Date().getFullYear()));
+  const V = par.p1 * Math.min(gross, DUCH.rh1) + 0.26 * Math.max(0, Math.min(gross, DUCH.rh2) - DUCH.rh1);
+  const R = C && C.P ? pensRet(C, 'p1') : null, retM = R ? R.retM : 65 * 12;
+  const yrs = Math.max(0, Math.floor(retM / 12 - 20));
+  const pv = V * yrs * par.py, zv = DUCH.zv;
+  return { gross, red, sick60: red * 0.6 * 30, sick72: red * 0.72 * 30, yrs,
+    inv3: zv + Math.max(pv, zv), inv2: zv + Math.max(pv / 2, zv / 2), inv1: zv + Math.max(pv / 3, zv / 3),
+    widow: zv + Math.max(pv, zv) * 0.5, orphan: zv + Math.max(pv, zv) * 0.4 };
+}
+function argZpOut() {
+  const inc = monOf('arg.z.inc', NaN);
+  if (!(inc > 0)) return '<p class="muted">Doplň čistý příjem klienta (nebo příjmy v analýze, sekce 10) – spočítá se, co by dostal od státu.</p>';
+  const Z = argZpCalc(inc);
+  const row = (l, sub, v, cls) => {
+    const w = Math.max(0, Math.min(100, v / inc * 100)), gap = Math.max(0, inc - v);
+    return `<div class="zb-r${cls ? ' ' + cls : ''}"><div class="zb-l">${l}${sub ? `<small>${sub}</small>` : ''}</div>` +
+      `<div class="zb-bar" role="img" aria-label="${esc(l)}: ${fm(v)} Kč z ${fm(inc)} Kč">${cls === 'inc' ? `<i class="zb-inc" style="width:100%">${fm(inc)}${NB}Kč</i>` :
+        `<i class="zb-st" style="width:${w.toFixed(1)}%">${w >= 18 ? nf0.format(w) + NB + '%' : ''}</i>${gap > 0 ? `<i class="zb-gap" style="width:${(100 - w).toFixed(1)}%">${100 - w >= 22 ? 'chybí' : ''}</i>` : ''}`}</div>` +
+      `<div class="zb-v"><b>${fm(roundTo(v, 10))}${NB}Kč</b>${cls === 'inc' ? '<small>měsíčně</small>' : gap > 0 ? `<small>chybí ${fm(roundTo(gap, 10))}${NB}Kč</small>` : ''}</div></div>`;
+  };
+  return `<div class="zb">` +
+    row('Dnes', 'čistý příjem', inc, 'inc') +
+    row('Nemoc', '15.–30. den', Z.sick60) +
+    row('Dlouhá nemoc', 'od 61. dne', Z.sick72) +
+    row('Invalidita III. stupně', 'pokles schopnosti od 70 %', Z.inv3) +
+    row('Invalidita II. stupně', '50–69 %', Z.inv2) +
+    row('Invalidita I. stupně', '35–49 %', Z.inv1) +
+    row('Úmrtí – vdovský důchod', 'obvykle jen 1 rok', Z.widow) + `</div>` +
+    `<p class="arg-src">Orientační výpočet podle zákona pro rok 2027: hrubá mzda asi ${fm(Z.gross)}${NB}Kč odhadnutá z čistého příjmu, pojištění od 20 let do důchodového věku (${Z.yrs}${NB}let). ` +
+    `Dávky se nedaní, proto srovnání s čistým příjmem. Prvních 14 dní nemoci platí zaměstnavatel náhradu mzdy (60 % redukovaného výdělku), OSVČ nic. ` +
+    `Sirotčí důchod ${fm(roundTo(Z.orphan, 10))}${NB}Kč na dítě. Vdovský důchod se po roce vyplácí dál jen při péči o dítě, invaliditě nebo ve věku blízkém důchodu.</p>`;
+}
+function argZpHTML() {
+  const D = [['Duševní poruchy', 113281], ['Nemoci pohybového aparátu', 112227], ['Nemoci nervové soustavy', 37609], ['Nádorová onemocnění', 36762], ['Nemoci srdce a cév', 29833], ['Úrazy a otravy', 17182]];
+  const tot = 418988, other = tot - D.reduce((a, x) => a + x[1], 0);
+  const rows = D.concat([['Ostatní nemoci', other]]);
+  const max = Math.max(...rows.map(x => x[1]));
+  return `<div class="ad-k zp-k"><div><small>Lidí s invalidním důchodem</small><b>${fm(tot)}</b><small>ČSSZ, k 31. 12. 2025</small></div>` +
+    `<div><small>Invaliditu způsobí úraz</small><b>jen 4${NB}%</b><small>96 % jsou nemoci</small></div>` +
+    `<div><small>Průměrný invalidní důchod III. st.</small><b>18${NB}301${NB}Kč</b><small>II. st. 12 406 Kč · I. st. 10 484 Kč (ČSSZ, 3/2026)</small></div></div>` +
+    `<p class="zc-t">Proč lidé dostávají invalidní důchod (podle diagnózy)</p><table class="zc"><tbody>` +
+    rows.map(([l, v]) => { const pc = v / tot * 100; return `<tr class="${l.startsWith('Úrazy') ? 'hl' : ''}"><th>${l}</th><td class="zc-bar"><i style="width:${(v / max * 100).toFixed(1)}%"></i></td><td class="r"><b>${nf0.format(pc)}${NB}%</b></td></tr>`; }).join('') +
+    `</tbody></table><p class="arg-src">Zdroj: ČSSZ – vyplácené invalidní důchody podle skupin diagnóz k 31. 12. 2025 (celkem 418 988), průměrné výše důchodů 3/2026.</p>`;
 }
 /* ---- statické bloky (modré desky + ověřená data) ---- */
 function argDcaHTML() {
@@ -8763,11 +8942,16 @@ function secArg() {
     `<div data-outh="arg_mil"></div>`;
   const eq = `<div class="aeq" aria-label="Investiční rovnice: peníze krát výnos minus poplatky, to celé na čas">[(<span class="e1">peníze</span>) × (<span class="e3">výnos</span> − <span class="e2">poplatky</span>)]<sup class="e1">čas</sup></div>` +
     `<ul class="aeq-l"><li><i class="e1"></i><b>Ovlivní ze 100 %</b> – kolik peněz a jak dlouho</li><li><i class="e2"></i><b>Ovlivní částečně</b> – poplatky, volbou produktu</li><li><i class="e3"></i><b>Neovlivní</b> – výnos trhů</li></ul>`;
+  const zp = `<p class="arg-lead">Pojištění je základ finančního domečku: chrání <b>příjem</b>, ze kterého se platí bydlení, úvěry, spoření i investice. Kdo zaplatí výpadek, když klient nemůže pracovat?</p>` +
+    G('g3', F('arg.z.inc', 'Čistý příjem klienta', { t: 'money', u: 'Kč/měs.', auto: 'arg_z_inc' })) +
+    `<div data-outh="arg_zp"></div>` + argZpHTML() +
+    `<p class="arg-q">Úrazové pojištění nestačí – 96 % invalidit způsobí nemoc. Pojistit hlavně invaliditu a dlouhou pracovní neschopnost, u rodiny a úvěru i smrt.</p>`;
   const inf = G('g3', F('arg.inf.amt', 'Částka', { t: 'money', u: 'Kč', ph: '1 000 000' }), F('arg.inf.rate', 'Inflace', { t: 'pct', u: '% ročně', ph: '2,5' }), F('arg.inf.years', 'Za kolik let', { t: 'int', u: 'let', ph: '20' })) + `<div data-outh="arg_inf"></div>`;
   const nb = h => h.replace(/(\d) (?=\d{3}\b)/g, '$1' + NB).replace(/(\d) (%|Kč|let|roky|USD)/g, '$1' + NB + '$2');   // čísla a jednotky se nezalomí
   return SEC('parg', '', 'Argumentace a fakta',
     (`<div class="arg-grid">` +
     blk('ideal', 'Ideální finanční plán – kam mají jít peníze', ideal, { w: 1 }) +
+    blk('zp', 'Životní pojištění – kdo zaplatí výpadek příjmu', zp, { w: 1 }) +
     blk('res', 'Rezervy podle finančního domečku', `<div data-outh="arg_res"></div><p class="arg-q">Provést klienta každým pokojem domečku – od nejspodnějších pater až po komín.</p>`) +
     blk('eq', 'Investiční rovnice', eq) +
     blk('time', 'Filosofie spoření – čas je největší přítel', time, { w: 1 }) +
@@ -9730,22 +9914,40 @@ function syncLinks() {
   want('tll', rowsIf('finp').filter(r => fType(r) === 'uver' && amtNum(r.cur) > 0)
     .map(r => ({ src: 'finp:' + r.id, preset: () => ({ col: nextSlot() }) })), 'finp:');
 
-  /* Co mi prosím pošlete ← smlouvy zaškrtnuté v sekcích s volbou „Dodat“ (v pořadí sekcí, před ručně přidanými) */
+  /* Co mi prosím pošlete ← smlouvy ze sekcí se zaškrtnutým „Smlouva → Dodat“: každá smlouva jeden řádek (v pořadí sekcí, před ručně přidanými).
+     Sekce bez vyplněných smluv dá jeden obecný řádek. Řádek odebraný křížkem se nevrací (docs.excl), dokud nedáš Doplnit ze složky. */
   {
-    const wantD = DOC_SEC.filter(([id]) => get('doc.' + id) === true && get('doc.' + id + '.need') === 'dodat').map(([id]) => 'doc:' + id);
-    const cur = rows('docs');
-    let keep = cur.filter(r => !(r.src && r.src.startsWith('doc:') && !wantD.includes(r.src)));
-    if (keep.length !== cur.length) ch.add('docs');
-    const add = wantD.filter(src => !keep.some(r => r.src === src)).map(src => ({ id: uid(), src, form: 'foto' }));
-    if (add.length) {
-      const lk = keep.filter(r => r.src && r.src.startsWith('doc:')).concat(add).sort((a, b) => DOC_SEC.findIndex(x => 'doc:' + x[0] === a.src) - DOC_SEC.findIndex(x => 'doc:' + x[0] === b.src));
-      keep = lk.concat(keep.filter(r => !(r.src && r.src.startsWith('doc:'))));
-      ch.add('docs');
+    for (const [id] of DOC_SEC) if (get('doc.' + id) === true && isEmptyVal(get('doc.' + id + '.need'))) { put('doc.' + id + '.need', 'dodat'); mirror('doc.' + id + '.need'); }
+    const items = docItems(), excl = new Set(get('docs.excl') || []);
+    const want = [];
+    for (const [id] of DOC_SEC) {
+      if (!(get('doc.' + id) === true && get('doc.' + id + '.need') === 'dodat')) continue;
+      const its = items.filter(x => x.sec === id);
+      if (its.length) want.push(...its.filter(x => !excl.has(x.src)));
+      else if (!excl.has('doc:' + id)) want.push({ sec: id, src: 'doc:' + id, form: 'foto' });
     }
+    const wantS = new Set(want.map(x => x.src));
+    let cur = rows('docs');
+    /* jednorázový úklid: řádky, které dřív vytvořilo „Doplnit ze složky“ bez vazby (teď je nahradí propojené) */
+    if (!get('docs.v2')) {
+      S.f['docs.v2'] = 1;
+      const old = new Set(rowsIf('nonlife').map(r => nrmName(r.what || 'Pojistná smlouva')).concat(DEBT_TYPES.map(([, l]) => nrmName(l + ' – smlouva')), [nrmName('Úvěr – smlouva')]));
+      const OLD_RE = /^(Životní pojištění – |Pojištění vozidla|Pojištění nemovitosti|Pojištění majetku|Výpis z běžného účtu$|Výpis ze spořicího účtu$|Termínovaný vklad – |Stavební spoření – výpis|Penzijní spoření – výpis|Investice – výpis \/ smlouva$|Investiční životní pojištění – výpis|Životní pojištění – výpis|Spoření na penzi – výpis|Smlouva \/ výpis$)/;
+      const junk = cur.filter(r => !r.src && !r.done && isEmptyVal(r.note) && (OLD_RE.test(String(r.what || '').trim()) || old.has(nrmName(r.what))));
+      if (junk.length) { cur = cur.filter(r => !junk.includes(r)); ch.add('docs'); }
+    }
+    let keep = cur.filter(r => !r.src || wantS.has(r.src) || !(r.src.startsWith('doc:') || r.src.startsWith('c:')));
+    if (keep.length !== cur.length) ch.add('docs');
+    const addR = want.filter(x => !keep.some(r => r.src === x.src)).map(x => ({ id: uid(), src: x.src, form: x.form || 'foto' }));
+    const linked = keep.filter(r => wantS.has(r.src)).concat(addR);
+    const order = [...wantS];
+    linked.sort((a, b) => order.indexOf(a.src) - order.indexOf(b.src));
+    const next = linked.concat(keep.filter(r => !wantS.has(r.src)));
+    if (addR.length || next.some((r, k) => r !== cur[k])) ch.add('docs');
     if (ch.has('docs')) {
-      const ids = new Set(keep.map(r => r.id));
-      for (const r of cur) if (!ids.has(r.id)) for (const k of Object.keys(S.ov)) if (k.startsWith('L|docs|' + r.id + '|')) delete S.ov[k];
-      S.L.docs = keep;
+      const ids = new Set(next.map(r => r.id));
+      for (const r of rows('docs')) if (!ids.has(r.id)) for (const k of Object.keys(S.ov)) if (k.startsWith('L|docs|' + r.id + '|')) delete S.ov[k];
+      S.L.docs = next;
     }
   }
   return ch;
@@ -9919,8 +10121,8 @@ const LK = {
   },
   tle: { lbl: r => evLabel(r) },
   docs: {
-    what: r => { const d = r.src && r.src.startsWith('doc:') && docSec(r.src.slice(4)); return d ? d[1] : null; },
-    inst: r => { const d = r.src && r.src.startsWith('doc:') && docSec(r.src.slice(4)); return d ? d[2]() || null : null; },
+    what: r => { if (!r.src) return null; if (r.src.startsWith('doc:')) { const d = docSec(r.src.slice(4)); return d ? d[1] : null; } const x = docItem(r.src); return x ? x.what : null; },
+    inst: r => { if (!r.src || !r.src.startsWith('c:')) return null; const x = docItem(r.src); return x ? x.inst || null : null; },
   },
   tln: { text: r => lblText(r) },
 };
@@ -11525,7 +11727,7 @@ function buildStars() {
   }).join('') + `<div class="stars-c"><b data-out="hero_cnt">0</b><span>ze ${n} sekcí</span></div>`;
 }
 function isUserVal(k) {
-  if (k === 'pers.mode' || k.startsWith('chk.')) return false;
+  if (k === 'pers.mode' || k.startsWith('chk.') || k.startsWith('docs.')) return false;   // docs.* = interní stav seznamu dokumentů
   const v = get(k); if (isEmptyVal(v)) return false;
   if (S.ov[k] === 0) return false;
   const p = parseLK(k);
